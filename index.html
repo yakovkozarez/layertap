@@ -162,8 +162,8 @@ body{margin:0;background:var(--m0);color:var(--ink);font:17px/1.45 Manrope,syste
 /* ===== TELEGRAM SETTINGS: fill these in ===== */
 const TG_BOT='layertapbot';      // your bot username from @BotFather, without @
 const TG_APP='play';             // the Mini App short name you gave in /newapp
-const ADSGRAM_REWARD='65486';       // Adsgram block id for the "reveal result" ad (Reward format), e.g. '12345'
-const ADSGRAM_INTER='int-65487';       // Adsgram block id for the "play again" ad (Interstitial format), e.g. 'int-12345'
+const ADSGRAM_REWARD='';  // OFF until active: 65486       // Adsgram block id for the "reveal result" ad (Reward format), e.g. '12345'
+const ADSGRAM_INTER='';   // OFF until active: int-65487       // Adsgram block id for the "play again" ad (Interstitial format), e.g. 'int-12345'
 /* ============================================ */
 const WA=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null; // null when opened outside Telegram
 const SHARE_URL=`https://t.me/${TG_BOT}/${TG_APP}`;
