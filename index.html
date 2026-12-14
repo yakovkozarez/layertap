@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Layertap</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
+<meta name="claude:search" content="Layertap is a 60-second music game: tap along to three famous classics remixed as lo-fi, rock and ragtime (Für Elise, Hall of the Mountain King, The Entertainer). It reveals your listener type and a Music Complexity Perception Score from 0 to 100 as swipeable story cards, with a shareable result image and a challenge link for friends. Bold animated colour-mesh background and giant type, like a music-streaming year-in-review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE loud, cheeky, quick: a party game you show a friend
+   IDEA a year-in-review story reel for your ears: full-screen colour cards, giant type, one fact per card
+   PICTURE a slow liquid colour mesh behind everything; on results, the reveal number counting up
+   COLOUR deep night base with hot pink, orange, violet and cyan blobs; each listener type owns its own colours
+   TYPE Unbounded 800 for headlines and numbers, Manrope for the few words
+   LAYOUT one centred column, one idea per screen, thumb-reach buttons at the bottom */
+:root{color-scheme:dark;--ink:#fff;--mute:rgba(255,255,255,.74);--m0:#14082e;--m1:#ff3d7f;--m2:#ff8a3d;--m3:#7b3dff;--m4:#00c2ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--m0);color:var(--ink);font:17px/1.45 Manrope,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#mesh{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+#mesh i{position:absolute;width:85vmax;height:85vmax;border-radius:50%;opacity:.85;will-change:transform;animation:drift 19s ease-in-out infinite alternate}
+#mesh i:nth-child(1){left:-35vmax;top:-30vmax;background:radial-gradient(circle,var(--m1),transparent 62%)}
+#mesh i:nth-child(2){right:-40vmax;top:-10vmax;background:radial-gradient(circle,var(--m2),transparent 62%);animation-duration:23s;animation-delay:-6s}
+#mesh i:nth-child(3){left:-20vmax;bottom:-45vmax;background:radial-gradient(circle,var(--m3),transparent 62%);animation-duration:27s;animation-delay:-12s}
+#mesh i:nth-child(4){right:-30vmax;bottom:-40vmax;background:radial-gradient(circle,var(--m4),transparent 62%);animation-duration:21s;animation-delay:-3s;opacity:.6}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12vmax,8vmax) scale(1.18)}100%{transform:translate(-6vmax,14vmax) scale(.92)}}
+#grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.16;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.screen{display:none;position:fixed;inset:0;z-index:1;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.screen.on{display:flex}
+.disp{font:800 clamp(38px,11vw,76px)/1 Unbounded,system-ui,sans-serif;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.sub{font-size:18px;color:var(--mute);margin:14px 0 0;max-width:30ch;text-wrap:balance}
+.tag{font:600 13px Unbounded,sans-serif;letter-spacing:.02em;color:var(--mute);margin-bottom:14px}
+.btn{appearance:none;border:0;border-radius:999px;background:#fff;color:#14082e;font:800 18px/1 Manrope,system-ui,sans-serif;padding:20px 40px;min-height:60px;min-width:220px;cursor:pointer;box-shadow:0 10px 40px rgba(0,0,0,.25);transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.7}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:none;border:1.5px solid rgba(255,255,255,.35)}
+.btn.sm{padding:13px 22px;min-height:46px;min-width:0;font-size:16px}
+.btn:focus-visible,.lnk:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.lnk{appearance:none;background:none;border:0;color:var(--mute);font:700 15px Manrope,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:12px;min-height:44px;cursor:pointer}
+.foot{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 20px}
+.tiny{font-size:13px;color:var(--mute)}
+.eq{display:flex;gap:10px;align-items:flex-end;height:120px;margin:0 0 30px}
+.eq i{width:22px;border-radius:11px;background:var(--c);animation:eq 1s ease-in-out infinite alternate;height:30%}
+.eq i:nth-child(2){animation-duration:.7s}.eq i:nth-child(3){animation-duration:1.3s}.eq i:nth-child(4){animation-duration:.85s}
+@keyframes eq{from{height:18%}to{height:100%}}
+.vs{background:rgba(0,0,0,.28);border:1.5px solid rgba(255,255,255,.3);border-radius:20px;padding:12px 18px;margin:0 0 26px;font-weight:700}
+.vs b{font-family:Unbounded,sans-serif}
+.home-btns{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:34px}
+.songlist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.songlist span{font-size:13px;font-weight:800;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.25)}
+/* pad */
+#pad{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.top{position:absolute;left:0;right:0;top:0;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:5}
+.top span{font:600 14px Unbounded,sans-serif;color:var(--mute)}
+.pill{appearance:none;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:10px 18px;font:700 15px Manrope,sans-serif;min-height:44px;cursor:pointer}
+.mid{position:relative;z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.count{font:800 min(42vmin,240px)/1 Unbounded,sans-serif;letter-spacing:-.05em}
+.hint{position:absolute;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));z-index:2;font-weight:800;color:var(--mute);pointer-events:none;transition:opacity .6s}
+.bar{position:absolute;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden;z-index:3}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+/* ad */
+#ad{z-index:20;background:rgba(6,4,16,.96)}
+.adbox{width:min(88vw,380px);aspect-ratio:9/12;border-radius:22px;border:2px dashed rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;margin:18px 0}
+.adbox b{font:800 44px Unbounded,sans-serif}
+.adbox small{color:var(--mute);font-size:14px;max-width:26ch}
+/* gate */
+.lock{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;margin:0 auto 26px;font:800 64px Unbounded,sans-serif;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.5)}
+.lock span{filter:blur(9px)}
+/* story */
+#story{padding:0;z-index:3}
+.bars{position:absolute;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));display:flex;gap:5px;z-index:6}
+.bars i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:#fff}
+.bars i.done b{width:100%}
+.close{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 14px);z-index:7}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px max(22px,env(safe-area-inset-right)) 110px max(22px,env(safe-area-inset-left));animation:pop .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.huge{font:800 clamp(130px,44vw,260px)/.85 Unbounded,sans-serif;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.grade{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:999px;background:#fff;color:#14082e;font:800 15px Unbounded,sans-serif}
+.typ{font:800 clamp(34px,9.5vw,62px)/1 Unbounded,sans-serif;letter-spacing:-.03em;margin:14px 0 0;text-wrap:balance}
+.line{font-size:19px;color:var(--mute);margin:14px 0 0;max-width:26ch}
+.parts{width:min(100%,440px);display:grid;gap:16px;margin-top:22px;text-align:left}
+.part{display:grid;grid-template-columns:5.4em minmax(0,1fr) 3em;gap:12px;align-items:center;font-weight:800}
+.part .tr{height:26px;border-radius:13px;background:rgba(0,0,0,.25);overflow:hidden}
+.part .tr i{display:block;height:100%;border-radius:13px;width:0;transition:width .9s cubic-bezier(.2,.9,.3,1)}
+.part em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.big2{font:800 clamp(80px,26vw,150px)/.9 Unbounded,sans-serif;letter-spacing:-.05em}
+.songs{width:min(100%,440px);display:grid;gap:12px;margin-top:22px}
+.songrow{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(0,0,0,.22);border-radius:18px;padding:16px 20px;text-align:left}
+.songrow b{font:800 30px Unbounded,sans-serif}
+.songrow small{display:block;color:var(--mute);font-size:13px}
+.vsrow{display:flex;gap:28px;align-items:flex-end;justify-content:center;margin-top:16px}
+.vsrow div{display:flex;flex-direction:column;align-items:center}
+.vsrow b{font:800 clamp(70px,22vw,120px)/.9 Unbounded,sans-serif}
+.vsrow span{color:var(--mute);font-weight:700;margin-top:6px}
+.shareimg{width:min(62vw,250px);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.4);margin:4px 0 6px;-webkit-touch-callout:default;pointer-events:auto}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px;position:relative;z-index:8}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#14082e;font-weight:800;padding:12px 20px;border-radius:999px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+#sheet{z-index:25;background:rgba(6,4,16,.92);justify-content:flex-end;padding:0}
+.sheetbox{width:min(100%,560px);max-height:88%;overflow:auto;background:#1a1236;border-radius:26px 26px 0 0;padding:24px 22px calc(24px + env(safe-area-inset-bottom));text-align:left}
+.sheetbox h2{font:800 22px Unbounded,sans-serif;margin:0 0 12px}
+.sheetbox ol{padding-left:20px;margin:0 0 16px;display:grid;gap:8px;color:#e6e0ff}
+.sheetbox p{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){#mesh i,.eq i,.slide{animation:none}}
+@media(max-height:500px){.slide{padding-top:44px;padding-bottom:70px}.huge{font-size:min(30vh,200px)}.disp{font-size:clamp(30px,7vh,56px)}.home-btns{margin-top:16px}.eq{height:70px;margin-bottom:14px}}
+</style>
+</head>
+<body>
+<div id="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="grain" aria-hidden="true"></div>
+
+<section class="screen on" id="home">
+  <div class="vs" id="vsBanner" hidden></div>
+  <div class="eq" aria-hidden="true"><i style="--c:#ff3d7f"></i><i style="--c:#7f97ff"></i><i style="--c:#ffb800"></i><i style="--c:#00e0a4"></i></div>
+  <h1 class="disp">What kind of listener are you?</h1>
+  <p class="sub">Tap along to 3 songs. 60 seconds.</p>
+  <div class="songlist" id="songlist"></div>
+  <div class="home-btns"><button class="btn" id="go">Play</button></div>
+  <div class="foot"><span class="tiny">Sound on · tap anywhere on the screen</span></div>
+</section>
+
+<section class="screen" id="pad">
+  <canvas id="fx"></canvas>
+  <div class="top"><button class="pill" id="quit">Quit</button><span id="padTitle"></span><span></span></div>
+  <div class="mid" id="mid"></div>
+  <div class="hint" id="hint">Tap to the drums, the bass or the tune</div>
+  <div class="bar"><i id="prog"></i></div>
+</section>
+
+<section class="screen" id="gate">
+  <div class="lock" aria-hidden="true"><span id="gateNum">72</span></div>
+  <h2 class="disp" style="font-size:clamp(32px,9vw,56px)">Your result is ready</h2>
+  <p class="sub">Watch one short ad to reveal it.</p>
+  <div class="home-btns"><button class="btn" id="reveal">Reveal my result</button></div>
+</section>
+
+<section class="screen" id="story">
+  <div class="bars" id="bars"></div>
+  <button class="pill close" id="storyClose">Done</button>
+  <div id="slide"></div>
+</section>
+
+<section class="screen" id="ad" aria-live="polite">
+  <div class="tag" id="adTag">Ad</div>
+  <div class="adbox"><b id="adCount">5</b><small>Ad space. A real ad plays here once Layertap runs on its own site.</small></div>
+  <button class="btn sm" id="adClose" hidden>Continue</button>
+</section>
+
+<section class="screen" id="sheet"><div class="sheetbox" id="sheetBox"></div></section>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ===== settings ===== */
+/* ===== TELEGRAM SETTINGS: fill these in ===== */
+const TG_BOT='LayertapBot';      // your bot username from @BotFather, without @
+const TG_APP='play';             // the Mini App short name you gave in /newapp
+const ADSGRAM_REWARD='';         // Adsgram block id for the "reveal result" ad (Reward format), e.g. '12345'
+const ADSGRAM_INTER='';          // Adsgram block id for the "play again" ad (Interstitial format), e.g. 'int-12345'
+/* ============================================ */
+const WA=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null; // null when opened outside Telegram
+const SHARE_URL=`https://t.me/${TG_BOT}/${TG_APP}`;
+if(WA){try{WA.ready();WA.expand();WA.disableVerticalSwipes&&WA.disableVerticalSwipes();WA.setHeaderColor&&WA.setHeaderColor('#120a2a');WA.setBackgroundColor&&WA.setBackgroundColor('#120a2a')}catch(e){}}
+const haptic=(k)=>{try{WA&&WA.HapticFeedback&&(k==='ok'?WA.HapticFeedback.notificationOccurred('success'):WA.HapticFeedback.impactOccurred(k||'light'))}catch(e){}};
+const SONGS=[{"id":"elise","name":"Für Elise","by":"Beethoven · lo-fi","bpm":84,"bars":7,"notes":{"drums":[0,1,2.5,3,4,5,6.5,7,8,9,10.5,11,12,13,14.5,15,16,17,18.5,19,20,21,22.5,23,24,25,26.5,27],"bass":[0,1.5,2.5,4,5.5,6.5,8,9.5,10.5,12,13.5,14.5,16,17.5,18.5,20,21.5,22.5,24,25.5,26.5],"guitar":[0.75,2,4.75,6,8.75,10,12.75,14,16.75,18,20.75,22,24.75,26],"voice":[3.5,3.75,4,4.25,4.5,4.75,5,5.25,5.5,6.25,6.5,6.75,7,7.75,8,8.25,8.5,9.5,9.75,10,10.25,10.5,10.75,11,11.25,11.5,12.25,12.5,12.75,13,13.75,14,14.25,14.5,15.5,15.75,16,16.25,16.5,16.75,17,17.25,17.5,18.25,18.5,18.75,19,19.75,20,20.25,20.5,21.5,21.75,22,22.25,22.5,22.75,23,23.25,23.5,24.25,24.5,24.75,25,25.75,26,26.25,26.5]}},{"id":"king","name":"Hall of the Mountain King","by":"Grieg · rock","bpm":140,"bars":9,"notes":{"drums":[0,1,2,2.5,3,4,5,6,6.5,7,8,9,10,10.5,11,12,13,14,14.5,15,16,17,18,18.5,19,20,21,22,22.5,23,24,25,26,26.5,27,28,29,30,30.5,31,32,33,34,34.5,35],"bass":[0,0.75,1,2,2.75,3,4,4.75,5,6,6.75,7,8,8.75,9,10,10.75,11,12,12.75,13,14,14.75,15,16,16.75,17,18,18.75,19,20,20.75,21,22,22.75,23,24,24.75,25,26,26.75,27,28,28.75,29,30,30.75,31,32,32.75,33,34,34.75,35],"guitar":[4,6.5,8,10.5,12,14.5,16,18.5,20,22.5,24,26.5,28,30.5,32,34.5],"voice":[4,4.5,5,5.5,6,6.5,7,8,8.5,9,10,10.5,11,12,12.5,13,13.5,14,14.5,15,15.5,16,16.5,17,17.5,18,20,20.5,21,21.5,22,22.5,23,24,24.5,25,26,26.5,27,28,28.5,29,29.5,30,30.5,31,31.5,32,32.5,33,33.5,34]}},{"id":"rag","name":"The Entertainer","by":"Joplin · ragtime","bpm":100,"bars":9,"notes":{"drums":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35],"bass":[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34],"guitar":[1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35],"voice":[3.5,3.75,4,4.25,4.75,5,5.5,5.75,7,7.25,7.5,7.75,8,8.25,8.5,9,9.25,9.75,11.5,11.75,12,12.25,12.75,13,13.5,13.75,15,15.25,15.5,15.75,16,16.25,16.5,17,17.25,17.75,19.5,19.75,20,20.25,20.75,21,21.5,21.75,23,23.25,23.5,23.75,24,24.25,24.5,25,25.25,25.75,27.5,27.75,28,28.25,28.75,29,29.5,29.75,31,31.25,31.5,31.75,32,32.25,32.5,33,33.25,33.75,35.5]}}]; // note times in beats, rendered with tools/render.mjs
+const TOL=.085,SHARED=.04,PRIOR=-.02;
+const STEMS=[{id:'drums',name:'Drums',c:'#ff3d7f'},{id:'bass',name:'Bass',c:'#7f97ff'},{id:'guitar',name:'Chords',c:'#ffb800'},{id:'voice',name:'Tune',c:'#00e0a4'}];
+const SID=STEMS.map(s=>s.id),S=Object.fromEntries(STEMS.map(s=>[s.id,s]));
+const TYPES={
+ drums:{name:'The Metronome',line:'You are the beat. Every band needs you.',m:['#2a0614','#ff3d6e','#ff9a3d','#ff2e93','#ffcf3d']},
+ bass:{name:'The Groove Hunter',line:'You hear the stuff under the stuff.',m:['#070b33','#3d5bff','#00d1ff','#6b3dff','#00ffc6']},
+ guitar:{name:'The Off-Beat Ninja',line:'You live between the beats.',m:['#2b1200','#ffb800','#ff5e00','#ff3d3d','#ffe23d']},
+ voice:{name:'The Melody Chaser',line:'You follow the tune wherever it runs.',m:['#002a22','#00e0a4','#00a3ff','#3dff8a','#7b3dff']},
+ layers:{name:'The Conductor',line:'You jump between parts and land them all.',m:['#1d0633','#b04dff','#ff3dc8','#3d7bff','#ff8a3d']},
+ none:{name:'The Free Spirit',line:'Rhythm? Never met her. One more go?',m:['#16162a','#6c6c9a','#b0b0e0','#4d4d7a','#ff3d7f']}};
+const GRADES=[[90,'Elite'],[75,'Sharp'],[55,'Solid'],[30,'Warming up'],[0,'Random']];
+const HOME_M=['#14082e','#ff3d7f','#ff8a3d','#7b3dff','#00c2ff'];
+const spbOf=c=>60/c.bpm,clipLen=c=>c.bars*4*spbOf(c);
+const EVENTS=SONGS.map(c=>Object.fromEntries(SID.map(id=>[id,c.notes[id].map(b=>({b,t:b*spbOf(c)}))])));
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+// rhythmic complexity of a part: notes away from the strong beats and uneven gaps are harder to follow
+function offness(b){const p=((b%4)+4)%4,on=q=>Math.abs(p/q-Math.round(p/q))<1e-3;return on(2)?0:on(1)?.1:on(.5)?.5:on(.25)?.8:1}
+function difficulty(bs){if(bs.length<3)return 1;const off=avg(bs.map(offness)),ioi=bs.slice(1).map((b,i)=>b-bs[i]),m=avg(ioi);
+ return 1+2.2*off+1.2*Math.min(1,Math.sqrt(avg(ioi.map(x=>(x-m)**2)))/m)}
+const DIFF=SONGS.map((c,k)=>Object.fromEntries(SID.map(id=>[id,difficulty(c.notes[id].filter(b=>b>=4))])));
+
+/* ===== audio ===== */
+let ctx=null,master=null,clickBuf=null,accentBuf=null,live=[];const bufs={};
+function ensureCtx(){
+ if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);
+  const mk=f=>{const n=Math.floor(ctx.sampleRate*.05),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/ctx.sampleRate;d[i]=Math.sin(2*Math.PI*f*t)*Math.exp(-t*90)*.6}return b};
+  clickBuf=mk(1600);accentBuf=mk(2300);
+  const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}
+ return ctx.state==='running'?Promise.resolve():ctx.resume().catch(()=>{})}
+function decode(ab){return new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})}
+function loadSong(k,onp){if(bufs[k])return bufs[k];const c=SONGS[k];let done=0;
+ bufs[k]=Promise.all(SID.map(id=>fetch(`audio/${c.id}-${id}.mp3`).then(r=>{if(!r.ok)throw new Error('audio '+r.status);return r.arrayBuffer()}).then(decode).then(b=>{done++;onp&&onp(done/4);return [id,b]}))).then(Object.fromEntries);
+ bufs[k].catch(()=>{delete bufs[k]});return bufs[k]}
+function play(buf,when){const s=ctx.createBufferSource();s.buffer=buf;s.connect(master);s.start(when);live.push(s);return s}
+function stopAll(){live.forEach(s=>{try{s.stop()}catch(e){}});live=[]}
+function heardNow(){const ts=ctx.getOutputTimestamp&&ctx.getOutputTimestamp();
+ if(ts&&ts.performanceTime>0)return ts.contextTime+(performance.now()-ts.performanceTime)/1000;
+ return ctx.currentTime-(ctx.outputLatency||0)-(ctx.baseLatency||0)}
+function tapTime(e){const now=performance.now();let et=e.timeStamp;if(!(et>0&&et<=now+5&&now-et<500))et=now;return heardNow()-(now-et)/1000}
+
+/* ===== scoring ===== */
+const ONS=SONGS.map((c,k)=>{const s=4*spbOf(c);return SID.flatMap(id=>EVENTS[k][id].map(e=>e.t)).filter(t=>t>=s-1e-6).sort((a,b)=>a-b)});
+function nearest(a,t){let lo=0,hi=a.length-1;while(hi-lo>1){const m=(lo+hi)>>1;a[m]<t?lo=m:hi=m}return Math.abs(a[lo]-t)<Math.abs(a[hi]-t)?a[lo]-t:a[hi]-t}
+// your phone's sound delay plus your habit of tapping early or late, found from the taps themselves
+function estimateOffset(raws,prior){let best=prior,bs=-1;
+ for(let o=-.12;o<=.42;o+=.005){let n=0;raws.forEach(r=>r.taps.forEach(x=>{if(Math.abs(nearest(ONS[r.k],x.t-o))<=.07)n++}));
+  const sc=n*(1-.5*Math.abs(o-prior));if(sc>bs){bs=sc;best=o}}
+ const e=[];raws.forEach(r=>r.taps.forEach(x=>{const d=-nearest(ONS[r.k],x.t-best);if(Math.abs(d)<=.07)e.push(d)}));
+ e.sort((a,b)=>a-b);return e.length>5?best+e[e.length>>1]:best}
+/* One clip. accuracy = share of your taps that land on a real note (within 85 ms), corrected for luck;
+   luck = the same taps slid along the song to the wrong places (shifted surrogates). */
+function scoreClip(k,raw,off,ev){
+ const c=SONGS[k],spb=spbOf(c),start=4*spb,w0=start-.1,w1=clipLen(c)+.15;
+ const T=raw.map(x=>typeof x==='number'?x:x.t).map(t=>t-off).filter(t=>t>=w0&&t<=w1).sort((a,b)=>a-b);
+ const on={},uniq={};SID.forEach(id=>on[id]=EVENTS[k][id].map(e=>e.t).filter(t=>t>=start-1e-6));
+ SID.forEach(id=>uniq[id]=on[id].map(t=>!SID.some(j=>j!==id&&on[j].some(u=>Math.abs(u-t)<SHARED))));
+ const assign=(ts,rank)=>{const pairs=[];
+  ts.forEach((x,j)=>SID.forEach(id=>on[id].forEach((t,i)=>{const d=Math.abs(x-t);if(d<=TOL)pairs.push([d,j,id,i,x-t])})));
+  pairs.sort((p,q)=>(p[0]-q[0])||(rank?rank[q[2]]-rank[p[2]]:0));
+  const tu=new Set(),nu={},tp=ts.map(()=>null),er=ts.map(()=>0);SID.forEach(id=>nu[id]=new Set());
+  pairs.forEach(([d,j,id,i,e])=>{if(tu.has(j)||nu[id].has(i))return;tu.add(j);nu[id].add(i);tp[j]=id;er[j]=e});
+  const ru={};SID.forEach(id=>{const u=uniq[id].map((x,i)=>x?i:-1).filter(i=>i>=0);ru[id]=u.length?u.filter(i=>nu[id].has(i)).length/u.length:0});
+  return {tp,er,ru,matched:tu.size}};
+ const tt=T,L=w1-w0,M=16,first=assign(tt,null);
+ let pc=0;const chu={};SID.forEach(id=>chu[id]=0);
+ for(let i=1;i<=M;i++){const s=L*i/(M+1),sr=assign(tt.map(x=>w0+((x-w0+s)%L)),null);pc+=(tt.length?sr.matched/tt.length:0)/M;SID.forEach(id=>chu[id]+=sr.ru[id]/M)}
+ // evidence that you follow a part: its notes that no other part plays at that moment
+ const fu={};SID.forEach(id=>{const n=uniq[id].filter(Boolean).length;fu[id]=n<5?null:chu[id]>=.999?0:Math.max(0,Math.min(1,(first.ru[id]-chu[id])/(1-chu[id])))});
+ const E=ev||Object.fromEntries(SID.map(id=>[id,fu[id]??0]));
+ const fin=assign(tt,E),prec=tt.length?fin.matched/tt.length:0;
+ const acc=pc>=.999?0:Math.max(0,Math.min(1,(prec-pc)/(1-pc)));
+ const share={};SID.forEach(id=>share[id]=fin.matched?fin.tp.filter(x=>x===id).length/fin.matched:0);
+ const engage=Math.min(1,fin.matched/(.5*(w1-w0)/spb));
+ const cx=SID.reduce((a,id)=>a+share[id]*Math.min(1,(DIFF[k][id]-1)/2.3),0);
+ const nP=SID.filter(id=>share[id]>=.2&&(fu[id]==null||fu[id]>=.2)).length;
+ const mult=Math.min(1,.78+.22*cx+.08*Math.max(0,nP-1));
+ return {k,n:tt.length,matched:fin.matched,prec,pc,acc,engage,share,cx,fu,nP,T:tt,tapStem:fin.tp,errs:fin.er.filter((e,j)=>fin.tp[j]),
+  score:tt.length<6?null:Math.round(100*Math.pow(acc*engage,.7)*mult)}}
+function scoreAll(raws,off){const r0=raws.map(r=>scoreClip(r.k,r.taps,off)),ev={};
+ SID.forEach(id=>{const u=r0.filter(r=>r.fu[id]!=null&&r.n>=6);ev[id]=u.length?avg(u.map(r=>r.fu[id])):0});
+ return raws.map(r=>scoreClip(r.k,r.taps,off,ev))}
+function summarize(rs){
+ const v=rs.filter(r=>r.score!=null);if(!v.length)return null;
+ const tot=v.reduce((a,r)=>a+r.matched,0),share={};SID.forEach(id=>share[id]=tot?v.reduce((a,r)=>a+r.share[id]*r.matched,0)/tot:0);
+ const scores=v.map(r=>r.score),score=Math.round(avg(scores)),acc=avg(v.map(r=>r.acc)),prec=avg(v.map(r=>r.prec));
+ const top=SID.reduce((a,b)=>share[b]>share[a]?b:a),second=SID.filter(id=>id!==top).reduce((a,b)=>share[b]>share[a]?b:a);
+ const type=score<30?'none':(share[second]>=.28&&avg(v.map(r=>r.nP))>=1.6)?'layers':top;
+ const errs=v.flatMap(r=>r.errs),em=avg(errs),ms=errs.length>4?Math.round(avg(errs.map(e=>Math.abs(e-em)))*1000):null;
+ return {score,scores,share,acc,prec,type,top,ms,valid:v.length}}
+const gradeOf=s=>GRADES.find(g=>s>=g[0])[1];
+
+/* ===== ui helpers ===== */
+const $=id=>document.getElementById(id);
+const KEY='layertap.v3';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
+let saved=load(),mode='idle',taps=[],raws=[],results=[],sum=null,clip=0,raf=0,cur=null,liveOff=saved.offset??PRIOR;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=x=>Math.round(x*100)+'%';
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function overlay(id,on){$(id).classList.toggle('on',on)}
+function theme(m){const r=document.documentElement.style;['--m0','--m1','--m2','--m3','--m4'].forEach((v,i)=>r.setProperty(v,m[i]))}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1900)}
+
+/* ===== ads: swap these two for a real ad SDK (CrazyGames, Poki, Google H5 Games Ads adBreak) ===== */
+const AG={};function adsgram(id){if(!id||!window.Adsgram)return null;try{return AG[id]||(AG[id]=Adsgram.init({blockId:id}))}catch(e){return null}}
+function realAd(id,done){const c=adsgram(id);if(!c)return false;let fin=false;const end=()=>{if(!fin){fin=true;done()}};
+ c.show().then(end).catch(end); // no ad available or skipped: never lock the player out
+ return true}
+const ADS={interstitial(done){if(WA){realAd(ADSGRAM_INTER,done)||done();return}runAd('Ad',3,done)},
+ rewarded(done){if(WA){realAd(ADSGRAM_REWARD,done)||done();return}runAd('Ad · reveals your result',5,done)}};
+function runAd(tag,sec,done){$('adTag').textContent=tag;$('adClose').hidden=true;overlay('ad',true);let n=sec;$('adCount').textContent=n;
+ const iv=setInterval(()=>{n--;$('adCount').textContent=Math.max(0,n);if(n<=0){clearInterval(iv);$('adClose').hidden=false}},1000);
+ $('adClose').onclick=()=>{overlay('ad',false);done()}}
+
+/* ===== challenge link ===== */
+function readChallenge(){const sp=(WA&&WA.initDataUnsafe&&WA.initDataUnsafe.start_param)||new URLSearchParams(location.search).get('tgWebAppStartParam')||'';const m=/^#?vs-(\d{1,3})-(drums|bass|guitar|voice|layers|none)$/.exec(sp||location.hash);return m?{s:Math.min(100,+m[1]),t:m[2]}:null}
+let rival=readChallenge();
+function homeInit(){theme(HOME_M);$('go').disabled=false;
+ $('songlist').innerHTML=SONGS.map(c=>`<span>${esc(c.name)} · ${esc(c.by.split(' · ')[1])}</span>`).join('');
+ if(rival){$('vsBanner').hidden=false;$('vsBanner').innerHTML=`A friend scored <b>${rival.s}</b> as ${esc(TYPES[rival.t].name)}. Beat them.`;$('go').textContent='Accept challenge'}
+ else{$('vsBanner').hidden=true;$('go').textContent='Play'}}
+addEventListener('hashchange',()=>{rival=readChallenge();homeInit()});
+
+/* ===== flow ===== */
+$('go').onclick=async()=>{const b=$('go');await ensureCtx();b.disabled=true;b.textContent='Loading… 0%';
+ try{await loadSong(0,p=>b.textContent=`Loading… ${Math.round(p*100)}%`);loadSong(1);loadSong(2);startTest()}
+ catch(e){b.disabled=false;b.textContent='Try again';toast('Couldn\'t load the music')}};
+$('quit').onclick=()=>{cancelAnimationFrame(raf);stopAll();mode='idle';show('home');homeInit()};
+function mid(html){$('mid').innerHTML=html}
+function startTest(){results=[];raws=[];clip=0;runClip()}
+async function runClip(){const k=clip,c=SONGS[k];show('pad');$('padTitle').textContent=`${k+1}/3`;$('prog').style.width='0';
+ $('hint').style.opacity=k===0?1:0;
+ mid(`<div class="tag">${esc(c.by)}</div><h2 class="disp" style="font-size:clamp(30px,8vw,56px)">${esc(c.name)}</h2>`);
+ await ensureCtx();const b=await loadSong(k);
+ const spb=spbOf(c),t0=ctx.currentTime+1.4,m0=t0+4*spb,end=m0+clipLen(c);
+ for(let i=0;i<4;i++)play(i?clickBuf:accentBuf,t0+i*spb);
+ SID.forEach(id=>play(b[id],m0));
+ taps=[];mode='tap';cur={k,m0};let shown=-1;
+ const loop=()=>{const now=heardNow();
+  if(now>=t0&&now<m0){const n=4-Math.floor((now-t0)/spb);if(n!==shown){shown=n;mid(`<div class="count">${n}</div>`)}}
+  else if(now>=m0&&shown!==0){shown=0;mid('')}
+  if(now>m0+6)$('hint').style.opacity=0;
+  $('prog').style.width=Math.max(0,Math.min(100,(now-m0)/(end-m0)*100))+'%';
+  if(now<end+.3){raf=requestAnimationFrame(loop);return}
+  mode='idle';stopAll();raws.push({k,taps:taps.map(t=>({t:t-m0}))});clip++;
+  if(clip<SONGS.length)runClip();else finish()};
+ raf=requestAnimationFrame(loop)}
+function finish(){const off=estimateOffset(raws,saved.offset??PRIOR);saved.offset=saved.offset==null?off:.5*saved.offset+.5*off;liveOff=saved.offset;
+ results=scoreAll(raws,off);sum=summarize(results);
+ if(sum){saved.history=[{d:Date.now(),s:sum.score,t:sum.type},...(saved.history||[])].slice(0,20);save()}
+ theme(sum?TYPES[sum.type].m:HOME_M);
+ if(!sum){openStory();return}
+ $('gateNum').textContent=sum.score;show('gate')}
+$('reveal').onclick=()=>ADS.rewarded(openStory);
+
+/* ----- tap input and bursts ----- */
+const pad=$('pad'),fx=$('fx'),fg=fx.getContext('2d');let sparks=[],fxOn=false;
+function fxSize(){const d=Math.min(2,devicePixelRatio||1);fx.width=innerWidth*d;fx.height=innerHeight*d;fg.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fxSize);fxSize();
+function burst(x,y,c){const n=performance.now();for(let i=0;i<14;i++){const a=i/14*6.283+Math.random()*.4,v=1.5+Math.random()*2.5;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,b:n,c})}
+ sparks.push({x,y,ring:1,b:n,c});if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
+function fxLoop(now){fg.clearRect(0,0,innerWidth,innerHeight);sparks=sparks.filter(p=>now-p.b<600);
+ sparks.forEach(p=>{const q=(now-p.b)/600;fg.globalAlpha=1-q;fg.fillStyle=fg.strokeStyle=p.c;
+  if(p.ring){fg.lineWidth=4*(1-q);fg.beginPath();fg.arc(p.x,p.y,20+q*70,0,6.283);fg.stroke()}
+  else{fg.beginPath();fg.arc(p.x+p.vx*q*40,p.y+p.vy*q*40,4*(1-q)+1,0,6.283);fg.fill()}});
+ fg.globalAlpha=1;if(sparks.length)requestAnimationFrame(fxLoop);else fxOn=false}
+function liveColor(t){if(!cur)return '#fff';const rel=t-cur.m0-liveOff;let best=null,bd=.09;
+ SID.forEach(id=>EVENTS[cur.k][id].forEach(e=>{const d=Math.abs(e.t-rel);if(d<bd){bd=d;best=id}}));return best?S[best].c:'rgba(255,255,255,.6)'}
+pad.addEventListener('touchstart',e=>{if(!e.target.closest('button'))e.preventDefault()},{passive:false});
+pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();if(mode!=='tap')return;haptic('light');
+ const t=tapTime(e);taps.push(t);burst(e.clientX,e.clientY,liveColor(t))});
+document.addEventListener('keydown',e=>{if(mode!=='tap'||e.repeat||e.key==='Tab'||e.key==='Escape')return;e.preventDefault();const t=tapTime(e);taps.push(t);burst(innerWidth/2,innerHeight/2,liveColor(t))});
+
+/* ===== result story ===== */
+let slides=[],si=0;
+function buildSlides(){slides=[];
+ if(!sum){slides.push(()=>`<div class="tag">Hmm</div><div class="typ">Not enough taps</div><p class="line">Tap along the whole time, to any part you like.</p><div class="acts"><button class="btn" data-act="again">Try again</button></div>`);return}
+ const T=TYPES[sum.type];
+ slides.push(()=>`<div class="tag">Music Complexity Perception Score</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div><p class="line">${esc(T.line)}</p>`);
+ if(rival)slides.push(()=>`<div class="tag">You vs your friend</div><div class="vsrow"><div><b>${sum.score}</b><span>You</span></div><div><b style="opacity:.55">${rival.s}</b><span>Friend</span></div></div><div class="typ" style="font-size:clamp(28px,8vw,48px);margin-top:20px">${sum.score>rival.s?'You win.':sum.score===rival.s?'Dead heat.':'They got you.'}</div>`);
+ slides.push(()=>`<div class="tag">Your taps that hit a real note</div><div class="big2">${pct(sum.prec)}</div><p class="line">${sum.ms!=null?`Off by ${sum.ms} ms on average. A blink takes 100.`:''}</p>`);
+ slides.push(()=>`<div class="tag">What you locked onto</div><div class="parts">`+STEMS.map(s=>`<div class="part"><span style="color:${s.c}">${s.name}</span><span class="tr"><i data-w="${Math.round(sum.share[s.id]*100)}" style="background:${s.c}"></i></span><em>${pct(sum.share[s.id])}</em></div>`).join('')+`</div>`);
+ slides.push(()=>`<div class="tag">Song by song</div><div class="songs">`+results.map(r=>`<div class="songrow"><span><span style="font-weight:800">${esc(SONGS[r.k].name)}</span><small>${esc(SONGS[r.k].by)}</small></span><b>${r.score??'–'}</b></div>`).join('')+`</div>`);
+ slides.push(()=>`<img class="shareimg" id="shareImg" alt="Your Layertap result card"><p class="tiny">Press and hold the card to save it for your story</p>
+  <div class="acts"><button class="btn sm" data-act="share">Challenge a friend</button><button class="btn sm ghost" data-act="again">Play again</button></div><div class="acts" style="margin-top:4px"><button class="lnk" data-act="how">How the score works</button></div>`)}
+function openStory(){buildSlides();si=0;show('story');$('bars').innerHTML=slides.map(()=>'<i><b></b></i>').join('');renderSlide()}
+function renderSlide(){$('slide').innerHTML=`<div class="slide">${slides[si]()}</div>`;
+ [...$('bars').children].forEach((b,i)=>{b.classList.toggle('done',i<si);const x=b.querySelector('b');x.style.transition=i===si?'width .5s':'none';x.style.width=i===si?'100%':''});
+ const num=$('num');if(num){const target=sum.score,t0=performance.now();const step=n=>{const q=Math.min(1,(n-t0)/1100);num.textContent=Math.round(target*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step);haptic('ok');try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}}
+ setTimeout(()=>document.querySelectorAll('.tr i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'),60);
+ const img=$('shareImg');if(img)img.src=shareCard();
+ document.querySelectorAll('#slide [data-act]').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.act)})}
+$('story').addEventListener('click',e=>{if(e.target.closest('button,img,a'))return;const x=e.clientX/innerWidth;
+ if(x<.3){if(si>0){si--;renderSlide()}}else if(si<slides.length-1){si++;renderSlide()}});
+$('storyClose').onclick=()=>{show('home');homeInit()};
+function act(a){
+ if(a==='again')ADS.interstitial(()=>{theme(HOME_M);startTest()});
+ if(a==='share')shareIt();
+ if(a==='how')openHow()}
+function shareText(){const T=TYPES[sum.type];return `I'm ${T.name} on Layertap: ${sum.score}/100. What kind of listener are you?`}
+function shareLink(){return `${SHARE_URL}?startapp=vs-${sum.score}-${sum.type}`}
+async function shareIt(){const text=shareText(),url=shareLink();
+ if(WA){haptic('medium');WA.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);return}
+ try{if(navigator.share){await navigator.share({title:'Layertap',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Send it to a friend')}catch(e){toast('Copy this: '+url)}}
+function shareCard(){const T=TYPES[sum.type],c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+ g.fillStyle=T.m[0];g.fillRect(0,0,1080,1350);
+ [[150,200,T.m[1]],[950,350,T.m[2]],[250,1150,T.m[3]],[900,1200,T.m[4]]].forEach(([x,y,col])=>{const r=g.createRadialGradient(x,y,0,x,y,700);r.addColorStop(0,col);r.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.85;g.fillStyle=r;g.fillRect(0,0,1080,1350)});
+ g.globalAlpha=1;g.fillStyle='#fff';g.textAlign='center';
+ g.font='600 40px Unbounded, sans-serif';g.fillText('LAYERTAP',540,130);
+ g.font='800 400px Unbounded, sans-serif';g.fillText(String(sum.score),540,620);
+ g.font='800 44px Unbounded, sans-serif';g.fillText(gradeOf(sum.score).toUpperCase(),540,720);
+ g.font='800 84px Unbounded, sans-serif';const w=T.name.split(' '),l1=w.slice(0,2).join(' '),l2=w.slice(2).join(' ');
+ g.fillText(l1,540,890);if(l2)g.fillText(l2,540,990);
+ g.font='800 46px Manrope, sans-serif';g.fillText('Can you beat me?',540,1180);
+ g.font='700 34px Manrope, sans-serif';g.globalAlpha=.8;g.fillText('Tap along to 3 songs · 60 seconds',540,1240);
+ return c.toDataURL('image/png')}
+function openHow(){
+ $('sheetBox').innerHTML=`<h2>How the score works</h2><ol>
+ <li>We know the exact time of every note of every instrument.</li>
+ <li><b>Accuracy:</b> how many of your taps land on a real note (within 85 ms), minus what the same taps would hit by luck. Yours: ${pct(sum.acc)}.</li>
+ <li><b>Complexity:</b> parts between the beats (bass, chords, tune) count more than the plain beat. Mixing parts counts extra.</li>
+ <li>You need to keep tapping: about one tap every two beats.</li>
+ <li>Your phone's sound delay is found from your taps, no setup.</li></ol>
+ <p>Grades: 0–29 Random, 30–54 Warming up, 55–74 Solid, 75–89 Sharp, 90+ Elite. Song scores ${sum.scores.join(', ')}.</p>
+ <p>Music: Beethoven, Grieg and Joplin, all public domain, arranged for Layertap. Built on tapping research (Repp 2005; Hove et al. 2014). A fun game, not a medical or academic test.</p>
+ <div class="acts"><button class="btn sm" id="sheetClose">Close</button></div>`;
+ overlay('sheet',true);$('sheetClose').onclick=()=>overlay('sheet',false)}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')overlay('sheet',false)});
+
+homeInit();
+window.__layertap={SONGS,EVENTS,DIFF,scoreClip,scoreAll,summarize,estimateOffset,demo(rs){results=rs;sum=summarize(rs);theme(TYPES[sum.type].m);openStory()},goSlide(i){si=i;renderSlide()}};
+}
+</script>
+</body>
+</html>
