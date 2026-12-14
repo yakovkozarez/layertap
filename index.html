@@ -333,8 +333,8 @@ function finish(){const off=estimateOffset(raws,saved.offset??PRIOR);saved.offse
  if(sum){saved.history=[{d:Date.now(),s:sum.score,t:sum.type},...(saved.history||[])].slice(0,20);save()}
  theme(sum?TYPES[sum.type].m:HOME_M);
  if(!sum){openStory();return}
- $('gateNum').textContent=sum.score;track('finish');track('score-'+Math.floor(sum.score/10)*10+'s');show('gate')}
-$('reveal').onclick=()=>{track('reveal');ADS.rewarded(openStory)};
+ unlocked=false;track('finish');track('score-'+Math.floor(sum.score/10)*10+'s');openStory()}
+$('reveal').onclick=()=>ADS.rewarded(openStory);
 
 /* ----- tap input and bursts ----- */
 const pad=$('pad'),fx=$('fx'),fg=fx.getContext('2d');let sparks=[],fxOn=false;
@@ -355,18 +355,23 @@ pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.pr
 document.addEventListener('keydown',e=>{if(mode!=='tap'||e.repeat||e.key==='Tab'||e.key==='Escape')return;e.preventDefault();const t=tapTime(e);taps.push(t);burst(innerWidth/2,innerHeight/2,liveColor(t))});
 
 /* ===== result story ===== */
-let slides=[],si=0;
+let slides=[],si=0,unlocked=false;
 function buildSlides(){slides=[];
  if(!sum){slides.push(()=>tr(`<div class="tag">Hmm</div><div class="typ">Not enough taps</div><p class="line">Tap along the whole time, to any part you like.</p><div class="acts"><button class="btn" data-act="again">Try again</button></div>`,`<div class="tag">Хм</div><div class="typ">Мало тапов</div><p class="line">Тапай всё время, под любую партию.</p><div class="acts"><button class="btn" data-act="again">Ещё раз</button></div>`));return}
  const T=TYPES[sum.type];
  slides.push(()=>`<div class="tag">${tr('Music Complexity Perception Score','Индекс восприятия музыки')}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div><p class="line">${esc(T.line)}</p>`);
  if(rival)slides.push(()=>`<div class="tag">${tr('You vs your friend','Ты против друга')}</div><div class="vsrow"><div><b>${sum.score}</b><span>${tr('You','Ты')}</span></div><div><b style="opacity:.55">${rival.s}</b><span>${tr('Friend','Друг')}</span></div></div><div class="typ" style="font-size:clamp(28px,8vw,48px);margin-top:20px">${sum.score>rival.s?tr('You win.','Ты победил.'):sum.score===rival.s?tr('Dead heat.','Ничья.'):tr('They got you.','Друг сильнее.')}</div>`);
+ if(!unlocked)slides.push(()=>`<div class="tag">${tr('Bonus','Бонус')}</div><div class="typ">${tr('Full breakdown','Полный разбор')}</div><p class="line">${tr('Your accuracy in milliseconds, what you locked onto, and every song\'s score.','Точность в миллисекундах, что ты слушал и счёт по каждой песне.')}</p><div class="acts"><button class="btn" data-act="unlock">${tr('▶ Watch a short ad to unlock','▶ Открыть за короткую рекламу')}</button></div><p class="tiny">${tr('Free result is already yours. Tap the right side to skip.','Результат уже твой бесплатно. Тапни справа, чтобы пропустить.')}</p>`);
+ else{
  slides.push(()=>`<div class="tag">${tr('Your taps that hit a real note','Тапы, попавшие в настоящую ноту')}</div><div class="big2">${pct(sum.prec)}</div><p class="line">${sum.ms!=null?tr(`Off by ${sum.ms} ms on average. A blink takes 100.`,`В среднем мимо на ${sum.ms} мс. Моргание длится 100.`):''}</p>`);
  slides.push(()=>`<div class="tag">${tr('What you locked onto','Что ты слушал')}</div><div class="parts">`+STEMS.map(s=>`<div class="part"><span style="color:${s.c}">${s.name}</span><span class="tr"><i data-w="${Math.round(sum.share[s.id]*100)}" style="background:${s.c}"></i></span><em>${pct(sum.share[s.id])}</em></div>`).join('')+`</div>`);
  slides.push(()=>`<div class="tag">${tr('Song by song','По песням')}</div><div class="songs">`+results.map(r=>`<div class="songrow"><span><span style="font-weight:800">${esc(SONGS[r.k].name)}</span><small>${esc(SONGS[r.k].by)}</small></span><b>${r.score??'–'}</b></div>`).join('')+`</div>`);
+ }
  slides.push(()=>`<img class="shareimg" id="shareImg" alt="Layertap"><p class="tiny">${tr('Press and hold the card to save it for your story','Зажми карточку, чтобы сохранить её для сторис')}</p>
   <div class="acts"><button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button></div><div class="acts" style="margin-top:4px"><button class="lnk" data-act="how">${tr('How the score works','Как считается счёт')}</button></div>`)}
-function openStory(){buildSlides();si=0;show('story');$('bars').innerHTML=slides.map(()=>'<i><b></b></i>').join('');renderSlide()}
+function drawBars(){$('bars').innerHTML=slides.map(()=>'<i><b></b></i>').join('')}
+function openStory(){buildSlides();si=0;show('story');drawBars();renderSlide()}
+function unlock(){track('unlock');ADS.rewarded(()=>{unlocked=true;const k=si;buildSlides();drawBars();si=k;renderSlide()})}
 function renderSlide(){$('slide').innerHTML=`<div class="slide">${slides[si]()}</div>`;
  [...$('bars').children].forEach((b,i)=>{b.classList.toggle('done',i<si);const x=b.querySelector('b');x.style.transition=i===si?'width .5s':'none';x.style.width=i===si?'100%':''});
  const num=$('num');if(num){const target=sum.score,t0=performance.now();const step=n=>{const q=Math.min(1,(n-t0)/1100);num.textContent=Math.round(target*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step);haptic('ok');try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(e){}}
@@ -379,6 +384,7 @@ $('storyClose').onclick=()=>{show('home');homeInit()};
 function act(a){
  if(a==='again')track('again'),ADS.interstitial(()=>{theme(HOME_M);startTest()});
  if(a==='share')shareIt();
+ if(a==='unlock')unlock();
  if(a==='how')openHow()}
 function shareText(){const T=TYPES[sum.type];return tr(`I'm ${T.name} on Layertap: ${sum.score}/100. What kind of listener are you?`,`Я ${T.name} в Layertap: ${sum.score}/100. А ты какой слушатель?`)}
 function shareLink(){return `${SHARE_URL}?startapp=vs-${sum.score}-${sum.type}`}
