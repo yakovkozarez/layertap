@@ -182,6 +182,9 @@ if(RU){const SN={elise:['К Элизе','Бетховен · lo-fi'],king:['В �
 if(VAR==='B')SONGS.splice(2,1);
 const TOL=.085,SHARED=.04,PRIOR=-.02;
 // lifts the middle of the scale (40->47, 50->58, 60->67, 80->84); below 25 unchanged so random tapping stays low
+const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
+const pctOf=s=>Math.max(1,Math.min(99,Math.round(50*(1+erf((s-60)/13/Math.SQRT2)))));
+const brag=()=>{const q=pctOf(sum.score);return q>=40?tr(`Better than ${q}% of players`,`Лучше, чем ${q}% игроков`):''};
 const lift=x=>x<=25?x:25+75*Math.pow(Math.min(1,(x-25)/75),.75);
 const STEMS=[{id:'drums',name:tr('Drums','Барабаны'),c:'#ff3d7f'},{id:'bass',name:tr('Bass','Бас'),c:'#7f97ff'},{id:'guitar',name:tr('Chords','Аккорды'),c:'#ffb800'},{id:'voice',name:tr('Tune','Мелодия'),c:'#00e0a4'}];
 const SID=STEMS.map(s=>s.id),S=Object.fromEntries(STEMS.map(s=>[s.id,s]));
@@ -364,9 +367,9 @@ let slides=[],si=0,unlocked=false;
 function buildSlides(){slides=[];
  if(!sum){slides.push(()=>tr(`<div class="tag">Hmm</div><div class="typ">Not enough taps</div><p class="line">Tap along the whole time, to any part you like.</p><div class="acts"><button class="btn" data-act="again">Try again</button></div>`,`<div class="tag">Хм</div><div class="typ">Мало тапов</div><p class="line">Тапай всё время, под любую партию.</p><div class="acts"><button class="btn" data-act="again">Ещё раз</button></div>`));return}
  const T=TYPES[sum.type];
- slides.push(()=>`<div class="tag">${tr('Music Complexity Perception Score','Индекс восприятия музыки')}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div><p class="line">${esc(T.line)}</p><div class="acts"><button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button></div>`);
+ slides.push(()=>`<div class="tag">${tr('Music Complexity Perception Score','Индекс восприятия музыки')}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div>${brag()?`<p class="line" style="font-weight:800;opacity:1">${brag()}</p>`:''}<p class="line">${esc(T.line)}</p><div class="acts"><button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button></div>`);
  if(rival)slides.push(()=>`<div class="tag">${tr('You vs your friend','Ты против друга')}</div><div class="vsrow"><div><b>${sum.score}</b><span>${tr('You','Ты')}</span></div><div><b style="opacity:.55">${rival.s}</b><span>${tr('Friend','Друг')}</span></div></div><div class="typ" style="font-size:clamp(28px,8vw,48px);margin-top:20px">${sum.score>rival.s?tr('You win.','Ты победил.'):sum.score===rival.s?tr('Dead heat.','Ничья.'):tr('They got you.','Друг сильнее.')}</div>`);
- if(!unlocked)slides.push(()=>`<div class="tag">${tr('Bonus','Бонус')}</div><div class="typ">${tr('Full breakdown','Полный разбор')}</div><p class="line">${tr('Your accuracy in milliseconds, what you locked onto, and every song\'s score.','Точность в миллисекундах, что ты слушал и счёт по каждой песне.')}</p><div class="acts"><button class="btn" data-act="unlock">${tr('▶ Watch a short ad to unlock','▶ Открыть за короткую рекламу')}</button></div><p class="tiny">${tr('Free result is already yours. Tap the right side to skip.','Результат уже твой бесплатно. Тапни справа, чтобы пропустить.')}</p>`);
+ if(!unlocked)slides.push(()=>`<div class="tag">${tr('Bonus','Бонус')}</div><div class="typ">${tr('Full breakdown','Полный разбор')}</div><p class="line">${tr('Your accuracy in milliseconds, what you locked onto, and every song\'s score.','Точность в миллисекундах, что ты слушал и счёт по каждой песне.')}</p><div class="acts"><button class="btn" data-act="sharefree">${tr('Challenge a friend: unlock free','Вызови друга: откроется бесплатно')}</button><button class="btn ghost" data-act="unlock">${tr('▶ Or watch a short ad','▶ Или за короткую рекламу')}</button></div><p class="tiny">${tr('Free result is already yours. Tap the right side to skip.','Результат уже твой бесплатно. Тапни справа, чтобы пропустить.')}</p>`);
  else{
  slides.push(()=>`<div class="tag">${tr('Your taps that hit a real note','Тапы, попавшие в настоящую ноту')}</div><div class="big2">${pct(sum.prec)}</div><p class="line">${sum.ms!=null?tr(`Off by ${sum.ms} ms on average. A blink takes 100.`,`В среднем мимо на ${sum.ms} мс. Моргание длится 100.`):''}</p>`);
  slides.push(()=>`<div class="tag">${tr('What you locked onto','Что ты слушал')}</div><div class="parts">`+STEMS.map(s=>`<div class="part"><span style="color:${s.c}">${s.name}</span><span class="tr"><i data-w="${Math.round(sum.share[s.id]*100)}" style="background:${s.c}"></i></span><em>${pct(sum.share[s.id])}</em></div>`).join('')+`</div>`);
@@ -390,8 +393,9 @@ function act(a){
  if(a==='again'){track('again');theme(HOME_M);startTest()}
  if(a==='share')shareIt();
  if(a==='unlock')unlock();
+ if(a==='sharefree'){track('sharefree');shareIt();setTimeout(()=>{unlocked=true;const k=si;buildSlides();drawBars();si=k;renderSlide()},600)}
  if(a==='how')openHow()}
-function shareText(){const T=TYPES[sum.type];return tr(`I scored ${sum.score}/100 on Layertap 🎧 I'm ${T.name}. Can you beat me?`,`Я набрал ${sum.score}/100 в Layertap 🎧 Я ${T.name}. Слабо побить?`)}
+function shareText(){const T=TYPES[sum.type];const q=pctOf(sum.score),b=q>=40;return tr(`I scored ${sum.score}/100 on Layertap${b?` (better than ${q}% of players)`:''} 🎧 I'm ${T.name}. Can you beat me?`,`Я набрал ${sum.score}/100 в Layertap${b?` — лучше, чем ${q}% игроков`:''} 🎧 Я ${T.name}. Слабо побить?`)}
 function shareLink(){return `${SHARE_URL}?startapp=vs-${sum.score}-${sum.type}`}
 async function shareIt(){track('share');const text=shareText(),url=shareLink();
  if(WA){haptic('medium');WA.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);return}
@@ -407,7 +411,7 @@ function shareCard(){const T=TYPES[sum.type],c=document.createElement('canvas');
  g.font='800 84px Unbounded, sans-serif';const w=T.name.split(' '),l1=w.slice(0,2).join(' '),l2=w.slice(2).join(' ');
  g.fillText(l1,540,890);if(l2)g.fillText(l2,540,990);
  g.font='800 46px Manrope, sans-serif';g.fillText(tr('Can you beat me?','Сможешь побить?'),540,1180);
- g.font='700 34px Manrope, sans-serif';g.globalAlpha=.8;g.fillText(tr(`Tap along to ${SONGS.length} songs · ${SECS} seconds`,`Тапай под ${SONGS.length} песни · ${SECS} секунд`),540,1240);
+ g.font='700 34px Manrope, sans-serif';g.globalAlpha=.8;g.fillText(brag()||tr(`Tap along to ${SONGS.length} songs · ${SECS} seconds`,`Тапай под ${SONGS.length} песни · ${SECS} секунд`),540,1240);
  return c.toDataURL('image/png')}
 function openHow(){
  $('sheetBox').innerHTML=RU?`<h2>Как считается счёт</h2><ol>
