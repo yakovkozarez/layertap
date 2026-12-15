@@ -169,7 +169,8 @@ const ADSGRAM_INTER='int-65487';       // Adsgram block id for the "play again" 
 const WA=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null; // null when opened outside Telegram
 const SHARE_URL=`https://t.me/${TG_BOT}/${TG_APP}`;
 if(WA){try{WA.ready();WA.expand();WA.disableVerticalSwipes&&WA.disableVerticalSwipes();WA.setHeaderColor&&WA.setHeaderColor('#120a2a');WA.setBackgroundColor&&WA.setBackgroundColor('#120a2a')}catch(e){}}
-const VAR=(()=>{try{let v=localStorage.getItem('layertap.ab1');if(v!=='A'&&v!=='B'){v=Math.random()<.5?'A':'B';localStorage.setItem('layertap.ab1',v)}return v}catch(e){return 'A'}})(); // A/B group, see 6b
+const VAR=(()=>{const sp=((WA&&WA.initDataUnsafe&&WA.initDataUnsafe.start_param)||'')+' '+location.search;const f=/(^|[?&\s])v=?([AP])(?![a-z])/.exec(sp);
+ try{let v=f?f[2]:localStorage.getItem('layertap.ab2');if(v!=='A'&&v!=='P')v=Math.random()<.5?'A':'P';localStorage.setItem('layertap.ab2',v);return v}catch(e){return f?f[2]:'A'}})(); // A/B group, see 6b
 const SRC=(()=>{const sp=(WA&&WA.initDataUnsafe&&WA.initDataUnsafe.start_param)||'';return sp.startsWith('vs-')?'friend':(sp.replace(/[^a-z0-9_-]/gi,'').slice(0,32)||(WA?'direct':'web'))})();
 const GQ=[];function track(name,open){GQ.push({path:(open?'/open/'+SRC:'/e/'+name)+'~'+VAR,title:open?'open '+SRC:name+' ('+SRC+')',event:!open});
  (function flush(n){if(window.goatcounter&&goatcounter.count){while(GQ.length)try{goatcounter.count(GQ.shift())}catch(e){}}else if(n<40)setTimeout(()=>flush(n+1),500)})(0)}
@@ -180,7 +181,7 @@ const LANG=((window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&T
 const RU=/^(ru|uk|be|kk)/.test(LANG)||/[?&]lang=ru/.test(location.search);
 const tr=(en,ru)=>RU?ru:en;
 if(RU){const SN={elise:['К Элизе','Бетховен · lo-fi'],king:['В пещере горного короля','Григ · рок'],rag:['The Entertainer','Джоплин · регтайм']};SONGS.forEach(c=>{if(SN[c.id]){c.name=SN[c.id][0];c.by=SN[c.id][1]}})}
-if(VAR==='B')SONGS.splice(2,1);
+if(VAR==='P'){SONGS.length=0;[{"id":"phonk","bpm":156.0,"bars":12,"notes":{"drums":[6.0,7.5,9.5,11.0,13.0,14.0,17.5,19.0,21.0,22.0,23.5,25.5,27.0,29.0,30.0,33.5,35.0,37.0,38.0,39.5,41.5,43.0,45.0,46.0],"bass":[13.5,14.0,15.5,17.0,21.5,22.0,25.0,27.0,29.0,33.0,41.0],"guitar":[],"voice":[0.0,1.0,1.5,3.0,3.5,4.0,5.0,5.5,6.0,7.5,8.0,9.0,9.5,11.0,11.5,12.0,13.0,15.5,16.0,17.0,17.5,19.5,20.0,21.0,23.5,24.0,25.5]},"name":"Midnight Drift","by":"SolarFlex \u00b7 phonk","name_ru":"Midnight Drift","by_ru":"SolarFlex \u00b7 \u0444\u043e\u043d\u043a"},{"id":"brphonk","bpm":130.0,"bars":10,"notes":{"drums":[0.0,0.5,1.0,2.5,3.0,4.0,5.0,5.5,9.0,10.0,11.0,12.0,13.0,16.5,17.0,19.0,20.0,20.5,21.0,22.0,23.0,24.0,25.0,26.5,27.0,28.0,28.5,29.0,30.0,31.0,32.0,32.5,33.0,34.0,35.0,36.0,36.5,37.0,38.0,38.5,39.0],"bass":[],"guitar":[1.75,2.5,3.5,4.0,5.75,6.5,7.5,8.0,9.75,10.5,11.5,13.75,14.5,15.5,16.0,17.75,18.5,19.5,20.0,21.75,22.5,23.5,24.0,25.75,26.5,27.5,29.75,30.5,31.5,33.75,34.5,35.5,37.75,38.5,39.5],"voice":[1.5,2.0,2.5,3.0,4.5,5.5,6.0,7.0,8.5,9.5,10.0,10.5,11.0,12.5,13.5,14.0,14.5,15.0,33.5,34.0,34.5,35.0,36.5,37.5,38.0,39.0]},"name":"Baile Rush","by":"Sub Clair \u00b7 brazilian phonk","name_ru":"Baile Rush","by_ru":"Sub Clair \u00b7 \u0431\u0440\u0430\u0437\u0438\u043b\u044c\u0441\u043a\u0438\u0439 \u0444\u043e\u043d\u043a"}].forEach(c=>{if(RU){c.name=c.name_ru;c.by=c.by_ru}SONGS.push(c)})}
 const TOL=.085,SHARED=.04,PRIOR=-.02;
 // lifts the middle of the scale (40->47, 50->58, 60->67, 80->84); below 25 unchanged so random tapping stays low
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
