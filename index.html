@@ -359,7 +359,7 @@ let slides=[],si=0,unlocked=false;
 function buildSlides(){slides=[];
  if(!sum){slides.push(()=>tr(`<div class="tag">Hmm</div><div class="typ">Not enough taps</div><p class="line">Tap along the whole time, to any part you like.</p><div class="acts"><button class="btn" data-act="again">Try again</button></div>`,`<div class="tag">Хм</div><div class="typ">Мало тапов</div><p class="line">Тапай всё время, под любую партию.</p><div class="acts"><button class="btn" data-act="again">Ещё раз</button></div>`));return}
  const T=TYPES[sum.type];
- slides.push(()=>`<div class="tag">${tr('Music Complexity Perception Score','Индекс восприятия музыки')}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div><p class="line">${esc(T.line)}</p>`);
+ slides.push(()=>`<div class="tag">${tr('Music Complexity Perception Score','Индекс восприятия музыки')}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div><p class="line">${esc(T.line)}</p><div class="acts"><button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button></div>`);
  if(rival)slides.push(()=>`<div class="tag">${tr('You vs your friend','Ты против друга')}</div><div class="vsrow"><div><b>${sum.score}</b><span>${tr('You','Ты')}</span></div><div><b style="opacity:.55">${rival.s}</b><span>${tr('Friend','Друг')}</span></div></div><div class="typ" style="font-size:clamp(28px,8vw,48px);margin-top:20px">${sum.score>rival.s?tr('You win.','Ты победил.'):sum.score===rival.s?tr('Dead heat.','Ничья.'):tr('They got you.','Друг сильнее.')}</div>`);
  if(!unlocked)slides.push(()=>`<div class="tag">${tr('Bonus','Бонус')}</div><div class="typ">${tr('Full breakdown','Полный разбор')}</div><p class="line">${tr('Your accuracy in milliseconds, what you locked onto, and every song\'s score.','Точность в миллисекундах, что ты слушал и счёт по каждой песне.')}</p><div class="acts"><button class="btn" data-act="unlock">${tr('▶ Watch a short ad to unlock','▶ Открыть за короткую рекламу')}</button></div><p class="tiny">${tr('Free result is already yours. Tap the right side to skip.','Результат уже твой бесплатно. Тапни справа, чтобы пропустить.')}</p>`);
  else{
@@ -380,7 +380,7 @@ function renderSlide(){$('slide').innerHTML=`<div class="slide">${slides[si]()}<
  document.querySelectorAll('#slide [data-act]').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.act)})}
 $('story').addEventListener('click',e=>{if(e.target.closest('button,img,a'))return;const x=e.clientX/innerWidth;
  if(x<.3){if(si>0){si--;renderSlide()}}else if(si<slides.length-1){si++;renderSlide()}});
-$('storyClose').onclick=()=>{show('home');homeInit()};
+$('storyClose').onclick=()=>{track('close-slide'+si);show('home');homeInit()};
 function act(a){
  if(a==='again')track('again'),ADS.interstitial(()=>{theme(HOME_M);startTest()});
  if(a==='share')shareIt();
