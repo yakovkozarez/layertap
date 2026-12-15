@@ -179,6 +179,8 @@ const RU=/^(ru|uk|be|kk)/.test(LANG)||/[?&]lang=ru/.test(location.search);
 const tr=(en,ru)=>RU?ru:en;
 if(RU){const SN={elise:['К Элизе','Бетховен · lo-fi'],king:['В пещере горного короля','Григ · рок'],rag:['The Entertainer','Джоплин · регтайм']};SONGS.forEach(c=>{if(SN[c.id]){c.name=SN[c.id][0];c.by=SN[c.id][1]}})}
 const TOL=.085,SHARED=.04,PRIOR=-.02;
+// lifts the middle of the scale (40->47, 50->58, 60->67, 80->84); below 25 unchanged so random tapping stays low
+const lift=x=>x<=25?x:25+75*Math.pow(Math.min(1,(x-25)/75),.75);
 const STEMS=[{id:'drums',name:tr('Drums','Барабаны'),c:'#ff3d7f'},{id:'bass',name:tr('Bass','Бас'),c:'#7f97ff'},{id:'guitar',name:tr('Chords','Аккорды'),c:'#ffb800'},{id:'voice',name:tr('Tune','Мелодия'),c:'#00e0a4'}];
 const SID=STEMS.map(s=>s.id),S=Object.fromEntries(STEMS.map(s=>[s.id,s]));
 const TYPES={
@@ -257,7 +259,7 @@ function scoreClip(k,raw,off,ev){
  const nP=SID.filter(id=>share[id]>=.2&&(fu[id]==null||fu[id]>=.2)).length;
  const mult=Math.min(1,.78+.22*cx+.08*Math.max(0,nP-1));
  return {k,n:tt.length,matched:fin.matched,prec,pc,acc,engage,share,cx,fu,nP,T:tt,tapStem:fin.tp,errs:fin.er.filter((e,j)=>fin.tp[j]),
-  score:tt.length<6?null:Math.round(100*Math.pow(acc*engage,.7)*mult)}}
+  score:tt.length<6?null:Math.round(lift(100*Math.pow(acc*engage,.7)*mult))}}
 function scoreAll(raws,off){const r0=raws.map(r=>scoreClip(r.k,r.taps,off)),ev={};
  SID.forEach(id=>{const u=r0.filter(r=>r.fu[id]!=null&&r.n>=6);ev[id]=u.length?avg(u.map(r=>r.fu[id])):0});
  return raws.map(r=>scoreClip(r.k,r.taps,off,ev))}
@@ -333,7 +335,7 @@ function finish(){const off=estimateOffset(raws,saved.offset??PRIOR);saved.offse
  if(sum){saved.history=[{d:Date.now(),s:sum.score,t:sum.type},...(saved.history||[])].slice(0,20);save()}
  theme(sum?TYPES[sum.type].m:HOME_M);
  if(!sum){openStory();return}
- unlocked=false;track('finish');track('score-'+Math.floor(sum.score/10)*10+'s');openStory()}
+ unlocked=false;track('finish');track('prec-'+Math.floor(sum.prec*10)*10);track('lat-'+Math.round(off*20)*50);track('score-'+Math.floor(sum.score/10)*10+'s');openStory()}
 $('reveal').onclick=()=>ADS.rewarded(openStory);
 
 /* ----- tap input and bursts ----- */
@@ -386,7 +388,7 @@ function act(a){
  if(a==='share')shareIt();
  if(a==='unlock')unlock();
  if(a==='how')openHow()}
-function shareText(){const T=TYPES[sum.type];return tr(`I'm ${T.name} on Layertap: ${sum.score}/100. What kind of listener are you?`,`Я ${T.name} в Layertap: ${sum.score}/100. А ты какой слушатель?`)}
+function shareText(){const T=TYPES[sum.type];return tr(`I scored ${sum.score}/100 on Layertap 🎧 I'm ${T.name}. Can you beat me?`,`Я набрал ${sum.score}/100 в Layertap 🎧 Я ${T.name}. Слабо побить?`)}
 function shareLink(){return `${SHARE_URL}?startapp=vs-${sum.score}-${sum.type}`}
 async function shareIt(){track('share');const text=shareText(),url=shareLink();
  if(WA){haptic('medium');WA.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);return}
