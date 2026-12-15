@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Layertap</title>
+<script>if(!Object.fromEntries)Object.fromEntries=function(a){var o={};a.forEach(function(e){o[e[0]]=e[1]});return o};window.onerror=function(m,s,l){try{var p='/err/'+String(m).replace(/[^a-zA-Z0-9]+/g,'-').slice(0,60)+'-L'+l;(function f(n){if(window.goatcounter&&goatcounter.count){goatcounter.count({path:p,title:'error',event:true})}else if(n<40)setTimeout(function(){f(n+1)},500)})(0)}catch(e){}};</script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
 <script data-goatcounter="https://layertap.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
@@ -216,7 +217,7 @@ function ensureCtx(){
   const mk=f=>{const n=Math.floor(ctx.sampleRate*.05),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/ctx.sampleRate;d[i]=Math.sin(2*Math.PI*f*t)*Math.exp(-t*90)*.6}return b};
   clickBuf=mk(1600);accentBuf=mk(2300);
   const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}
- return ctx.state==='running'?Promise.resolve():ctx.resume().catch(()=>{})}
+ return ctx.state==='running'?Promise.resolve():Promise.race([ctx.resume().catch(()=>{}),new Promise(r=>setTimeout(r,1500))])}
 function decode(ab){return new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})}
 function loadSong(k,onp){if(bufs[k])return bufs[k];const c=SONGS[k];let done=0;
  bufs[k]=Promise.all(SID.map(id=>fetch(`audio/${c.id}-${id}.mp3`).then(r=>{if(!r.ok)throw new Error('audio '+r.status);return r.arrayBuffer()}).then(decode).then(b=>{done++;onp&&onp(done/4);return [id,b]}))).then(Object.fromEntries);
@@ -256,7 +257,7 @@ function scoreClip(k,raw,off,ev){
  for(let i=1;i<=M;i++){const s=L*i/(M+1),sr=assign(tt.map(x=>w0+((x-w0+s)%L)),null);pc+=(tt.length?sr.matched/tt.length:0)/M;SID.forEach(id=>chu[id]+=sr.ru[id]/M)}
  // evidence that you follow a part: its notes that no other part plays at that moment
  const fu={};SID.forEach(id=>{const n=uniq[id].filter(Boolean).length;fu[id]=n<5?null:chu[id]>=.999?0:Math.max(0,Math.min(1,(first.ru[id]-chu[id])/(1-chu[id])))});
- const E=ev||Object.fromEntries(SID.map(id=>[id,fu[id]??0]));
+ const E=ev||Object.fromEntries(SID.map(id=>[id,(fu[id]!=null?fu[id]:0)]));
  const fin=assign(tt,E),prec=tt.length?fin.matched/tt.length:0;
  const acc=pc>=.999?0:Math.max(0,Math.min(1,(prec-pc)/(1-pc)));
  const share={};SID.forEach(id=>share[id]=fin.matched?fin.tp.filter(x=>x===id).length/fin.matched:0);
@@ -284,7 +285,7 @@ const $=id=>document.getElementById(id);
 const KEY='layertap.v3';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
-let saved=load(),mode='idle',taps=[],raws=[],results=[],sum=null,clip=0,raf=0,cur=null,liveOff=saved.offset??PRIOR;
+let saved=load(),mode='idle',taps=[],raws=[],results=[],sum=null,clip=0,raf=0,cur=null,liveOff=saved.offset!=null?saved.offset:PRIOR;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=x=>Math.round(x*100)+'%';
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
@@ -313,9 +314,9 @@ function homeInit(){theme(HOME_M);$('go').disabled=false;
 addEventListener('hashchange',()=>{rival=readChallenge();homeInit()});
 
 /* ===== flow ===== */
-$('go').onclick=async()=>{const b=$('go');await ensureCtx();b.disabled=true;b.textContent=tr('Loading… 0%','Загрузка… 0%');
+$('go').onclick=async()=>{track('tap-play');const b=$('go');await ensureCtx();b.disabled=true;b.textContent=tr('Loading… 0%','Загрузка… 0%');
  try{await loadSong(0,p=>b.textContent=tr('Loading… ','Загрузка… ')+Math.round(p*100)+'%');for(let i=1;i<SONGS.length;i++)loadSong(i);startTest()}
- catch(e){b.disabled=false;b.textContent=tr('Try again','Ещё раз');toast(tr('Couldn\'t load the music','Не удалось загрузить музыку'))}};
+ catch(e){track('load-fail');b.disabled=false;b.textContent=tr('Try again','Ещё раз');toast(tr('Couldn\'t load the music','Не удалось загрузить музыку'))}};
 $('quit').onclick=()=>{cancelAnimationFrame(raf);stopAll();mode='idle';show('home');homeInit()};
 function mid(html){$('mid').innerHTML=html}
 function startTest(){track('play');results=[];raws=[];clip=0;runClip()}
@@ -336,7 +337,7 @@ async function runClip(){const k=clip,c=SONGS[k];show('pad');$('padTitle').textC
   mode='idle';stopAll();raws.push({k,taps:taps.map(t=>({t:t-m0}))});clip++;
   if(clip<SONGS.length)runClip();else finish()};
  raf=requestAnimationFrame(loop)}
-function finish(){const off=estimateOffset(raws,saved.offset??PRIOR);saved.offset=saved.offset==null?off:.5*saved.offset+.5*off;liveOff=saved.offset;
+function finish(){const off=estimateOffset(raws,saved.offset!=null?saved.offset:PRIOR);saved.offset=saved.offset==null?off:.5*saved.offset+.5*off;liveOff=saved.offset;
  results=scoreAll(raws,off);sum=summarize(results);
  if(sum){saved.history=[{d:Date.now(),s:sum.score,t:sum.type},...(saved.history||[])].slice(0,20);save()}
  theme(sum?TYPES[sum.type].m:HOME_M);
@@ -373,7 +374,7 @@ function buildSlides(){slides=[];
  else{
  slides.push(()=>`<div class="tag">${tr('Your taps that hit a real note','Тапы, попавшие в настоящую ноту')}</div><div class="big2">${pct(sum.prec)}</div><p class="line">${sum.ms!=null?tr(`Off by ${sum.ms} ms on average. A blink takes 100.`,`В среднем мимо на ${sum.ms} мс. Моргание длится 100.`):''}</p>`);
  slides.push(()=>`<div class="tag">${tr('What you locked onto','Что ты слушал')}</div><div class="parts">`+STEMS.map(s=>`<div class="part"><span style="color:${s.c}">${s.name}</span><span class="tr"><i data-w="${Math.round(sum.share[s.id]*100)}" style="background:${s.c}"></i></span><em>${pct(sum.share[s.id])}</em></div>`).join('')+`</div>`);
- slides.push(()=>`<div class="tag">${tr('Song by song','По песням')}</div><div class="songs">`+results.map(r=>`<div class="songrow"><span><span style="font-weight:800">${esc(SONGS[r.k].name)}</span><small>${esc(SONGS[r.k].by)}</small></span><b>${r.score??'–'}</b></div>`).join('')+`</div>`);
+ slides.push(()=>`<div class="tag">${tr('Song by song','По песням')}</div><div class="songs">`+results.map(r=>`<div class="songrow"><span><span style="font-weight:800">${esc(SONGS[r.k].name)}</span><small>${esc(SONGS[r.k].by)}</small></span><b>${r.score!=null?r.score:'–'}</b></div>`).join('')+`</div>`);
  }
  slides.push(()=>`<img class="shareimg" id="shareImg" alt="Layertap"><p class="tiny">${tr('Press and hold the card to save it for your story','Зажми карточку, чтобы сохранить её для сторис')}</p>
   <div class="acts"><button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button></div><div class="acts" style="margin-top:4px"><button class="lnk" data-act="how">${tr('How the score works','Как считается счёт')}</button></div>`)}
