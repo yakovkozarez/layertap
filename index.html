@@ -109,6 +109,19 @@ body{margin:0;background:var(--m0);color:var(--ink);font:17px/1.45 Manrope,syste
 .sheetbox h2{font:800 22px Unbounded,sans-serif;margin:0 0 12px}
 .sheetbox ol{padding-left:20px;margin:0 0 16px;display:grid;gap:8px;color:#e6e0ff}
 .sheetbox p{color:var(--mute);font-size:14px}
+/* live game feel */
+.pulse{position:absolute;left:50%;top:50%;width:min(62vmin,330px);height:min(62vmin,330px);margin:calc(min(62vmin,330px)/-2) 0 0 calc(min(62vmin,330px)/-2);border-radius:50%;border:3px solid rgba(255,255,255,.55);box-shadow:0 0 60px rgba(255,255,255,.18),inset 0 0 60px rgba(255,255,255,.12);z-index:1;pointer-events:none;opacity:0;transition:opacity .4s,border-color .15s}
+.pulse.on{opacity:1}
+.judge{position:absolute;left:0;right:0;top:calc(50% - min(31vmin,165px) - 64px);z-index:4;pointer-events:none;font:800 30px/1 Unbounded,sans-serif;letter-spacing:.04em;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+.judge.go{animation:jg .55s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes jg{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.12)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-14px)}}
+.combo{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.combo b{font:800 clamp(64px,22vw,120px)/1 Unbounded,sans-serif;letter-spacing:-.04em;transition:transform .08s}
+.combo b.bump{transform:scale(1.15)}
+.combo span{font:700 13px Unbounded,sans-serif;letter-spacing:.25em;color:var(--mute);margin-top:6px}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.stats span{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px}
+.best{margin-top:14px;font:800 15px Unbounded,sans-serif;color:#fff;opacity:.9}
 @media(prefers-reduced-motion:reduce){#mesh i,.eq i,.slide{animation:none}}
 @media(max-height:500px){.slide{padding-top:44px;padding-bottom:70px}.huge{font-size:min(30vh,200px)}.disp{font-size:clamp(30px,7vh,56px)}.home-btns{margin-top:16px}.eq{height:70px;margin-bottom:14px}}
 </style>
@@ -123,6 +136,7 @@ body{margin:0;background:var(--m0);color:var(--ink);font:17px/1.45 Manrope,syste
   <h1 class="disp">What kind of listener are you?</h1>
   <p class="sub">Tap along to 3 songs. 60 seconds.</p>
   <div class="songlist" id="songlist"></div>
+  <div class="best" id="best" hidden></div>
   <div class="home-btns"><button class="btn" id="go">Play</button></div>
   <div class="foot"><span class="tiny">Sound on · tap anywhere on the screen</span></div>
 </section>
@@ -130,6 +144,7 @@ body{margin:0;background:var(--m0);color:var(--ink);font:17px/1.45 Manrope,syste
 <section class="screen" id="pad">
   <canvas id="fx"></canvas>
   <div class="top"><button class="pill" id="quit">Quit</button><span id="padTitle"></span><span></span></div>
+  <div class="pulse" id="pulse"></div><div class="combo" id="combo"></div><div class="judge" id="judge"></div>
   <div class="mid" id="mid"></div>
   <div class="hint" id="hint">Tap to the drums, the bass or the tune</div>
   <div class="bar"><i id="prog"></i></div>
@@ -180,7 +195,7 @@ const LANG=((window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&T
 const RU=/^(ru|uk|be|kk)/.test(LANG)||/[?&]lang=ru/.test(location.search);
 const tr=(en,ru)=>RU?ru:en;
 if(RU){const SN={elise:['К Элизе','Бетховен · lo-fi'],king:['В пещере горного короля','Григ · рок'],rag:['The Entertainer','Джоплин · регтайм']};SONGS.forEach(c=>{if(SN[c.id]){c.name=SN[c.id][0];c.by=SN[c.id][1]}})}
-if(VAR==='P'){SONGS.length=0;[{"id":"phonk","bpm":156.0,"bars":16,"notes":{"drums":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,7.5,8.0,9.0,9.5,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,17.5,18.0,19.0,20.0,21.0,22.0,23.0,23.5,24.0,25.0,25.5,26.0,27.0,29.0,30.0,31.0,32.0,33.0,33.5,34.0,35.0,36.0,37.0,38.0,39.0,39.5,40.0,41.0,41.5,42.0,43.0,44.0,45.0,46.0,47.0,48.0,49.0,49.5,50.0,51.0,52.0,53.0,54.0,55.0,55.5,56.0,57.0,57.5,58.0,59.0,60.0,61.0,62.0,63.0],"bass":[13.5,14.0,15.5,17.0,21.5,22.0,25.0,27.0,33.0,41.0,49.0,53.0,57.0],"guitar":[],"voice":[0.0,1.0,1.5,3.0,3.5,4.0,5.0,5.5,6.0,7.5,8.0,9.0,9.5,11.0,11.5,12.0,13.0,15.5,16.0,17.0,17.5,19.5,20.0,21.0,23.5,24.0,25.5]},"name":"Phonk","by":"SolarFlex","name_ru":"\u0424\u043e\u043d\u043a","by_ru":"SolarFlex"},{"id":"brphonk","bpm":130.0,"bars":10,"notes":{"drums":[0.0,0.5,1.0,2.5,3.0,4.0,5.0,5.5,9.0,10.0,11.0,12.0,13.0,16.5,17.0,19.0,20.0,20.5,21.0,22.0,23.0,24.0,25.0,26.5,27.0,28.0,28.5,29.0,30.0,31.0,32.0,32.5,33.0,34.0,35.0,36.0,36.5,37.0,38.0,38.5,39.0],"bass":[],"guitar":[1.75,2.5,3.5,4.0,5.75,6.5,7.5,8.0,9.75,10.5,11.5,13.75,14.5,15.5,16.0,17.75,18.5,19.5,20.0,21.75,22.5,23.5,24.0,25.75,26.5,27.5,29.75,30.5,31.5,33.75,34.5,35.5,37.75,38.5,39.5],"voice":[1.5,2.0,2.5,3.0,4.5,5.5,6.0,7.0,8.5,9.5,10.0,10.5,11.0,12.5,13.5,14.0,14.5,15.0,33.5,34.0,34.5,35.0,36.5,37.5,38.0,39.0]},"name":"Brazilian Phonk","name_ru":"\u0411\u0440\u0430\u0437\u0438\u043b\u044c\u0441\u043a\u0438\u0439 \u0444\u043e\u043d\u043a","by":"Sub Clair","by_ru":"Sub Clair"}].forEach(c=>{if(RU){c.name=c.name_ru;c.by=c.by_ru}SONGS.push(c)})}
+if(VAR==='P'){SONGS.length=0;[{"id":"phonk","bpm":156.0,"bars":16,"notes":{"drums":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,7.5,8.0,9.0,9.5,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,17.5,18.0,19.0,20.0,21.0,22.0,23.0,23.5,24.0,25.0,25.5,26.0,27.0,29.0,30.0,31.0,32.0,33.0,33.5,34.0,35.0,36.0,37.0,38.0,39.0,39.5,40.0,41.0,41.5,42.0,43.0,44.0,45.0,46.0,47.0,48.0,49.0,49.5,50.0,51.0,52.0,53.0,54.0,55.0,55.5,56.0,57.0,57.5,58.0,59.0,60.0,61.0,62.0,63.0],"bass":[13.5,14.0,15.5,17.0,21.5,22.0,25.0,27.0,33.0,41.0,49.0,53.0,57.0],"guitar":[],"voice":[0.0,1.0,1.5,3.0,3.5,4.0,5.0,5.5,6.0,7.5,8.0,9.0,9.5,11.0,11.5,12.0,13.0,15.5,16.0,17.0,17.5,19.5,20.0,21.0,23.5,24.0,25.5]},"name":"Phonk","by":"SolarFlex","name_ru":"\u0424\u043e\u043d\u043a","by_ru":"SolarFlex"},{"id":"house","bpm":126,"bars":10,"notes":{"drums":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39],"bass":[4.5,5.5,6.5,7.5,7.75,8.5,9.5,10.5,11.5,12.5,13.5,14.5,15.5,15.75,16.5,17.5,18.5,19.5,20.5,21.5,22.5,23.5,23.75,24.5,25.5,26.5,27.5,28.5,29.5,30.5,31.5,31.75,32.5,33.5,34.5,35.5,36.5,37.5,38.5,39.5,39.75],"guitar":[4.75,6.25,7.25,8.75,10.25,11.25,12.75,14.25,15.25,16.75,18.25,19.25,20.75,22.25,23.25,24.75,26.25,27.25,28.75,30.25,31.25,32.75,34.25,35.25,36.75,38.25,39.25],"voice":[12,12.5,13.25,14,14.75,15.5,16.5,17,18,18.75,19.25,20,20.5,21.25,22,22.75,23.5,24.5,25,26,26.75,27.25,28,28.5,29.25,30,30.75,31.5,32.5,33,34,34.75,35.25,36,36.5,37.25,38,38.75,39.5]},"name":"Bass House","name_ru":"\u0411\u0430\u0441-\u0445\u0430\u0443\u0441","by":"Layertap","by_ru":"Layertap"}].forEach(c=>{if(RU){c.name=c.name_ru;c.by=c.by_ru}SONGS.push(c)})}
 const TOL=.085,SHARED=.04,PRIOR=-.02;
 // lifts the middle of the scale (40->47, 50->58, 60->67, 80->84); below 25 unchanged so random tapping stays low
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
@@ -285,6 +300,7 @@ const $=id=>document.getElementById(id);
 const KEY='layertap.v3';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
+let lastPart=null,combo=0,maxCombo=0,perfects=0,hits=0,liveErr=[],liveAdj=0;
 let saved=load(),mode='idle',taps=[],raws=[],results=[],sum=null,clip=0,raf=0,cur=null,liveOff=saved.offset!=null?saved.offset:PRIOR;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=x=>Math.round(x*100)+'%';
@@ -308,7 +324,8 @@ function runAd(tag,sec,done){$('adTag').textContent=tag;$('adClose').hidden=true
 function readChallenge(){const sp=(WA&&WA.initDataUnsafe&&WA.initDataUnsafe.start_param)||new URLSearchParams(location.search).get('tgWebAppStartParam')||'';const m=/^#?vs-(\d{1,3})-(drums|bass|guitar|voice|layers|none)$/.exec(sp||location.hash);return m?{s:Math.min(100,+m[1]),t:m[2]}:null}
 let rival=readChallenge();
 function homeInit(){theme(HOME_M);$('go').disabled=false;
- $('songlist').innerHTML=SONGS.map(c=>`<span>${esc(c.name)}</span>`).join('');
+ {const h=(saved.history||[]).map(x=>x.s),b=$('best');if(h.length){b.hidden=false;b.textContent=tr(`Your best: ${Math.max(...h)}`,`Твой рекорд: ${Math.max(...h)}`)}}
+ $('songlist').innerHTML=SONGS.map(c=>`<span>${esc(c.name)} · ${c.bpm} BPM</span>`).join('');
  if(rival){$('vsBanner').hidden=false;$('vsBanner').innerHTML=tr(`A friend scored <b>${rival.s}</b> as ${esc(TYPES[rival.t].name)}. Beat them.`,`Друг набрал <b>${rival.s}</b>: ${esc(TYPES[rival.t].name)}. Побей его.`);$('go').textContent=tr('Accept challenge','Принять вызов')}
  else{$('vsBanner').hidden=true;$('go').textContent=tr('Play','Играть')}}
 addEventListener('hashchange',()=>{rival=readChallenge();homeInit()});
@@ -319,7 +336,7 @@ $('go').onclick=async()=>{track('tap-play');const b=$('go');await ensureCtx();b.
  catch(e){track('load-fail');b.disabled=false;b.textContent=tr('Try again','Ещё раз');toast(tr('Couldn\'t load the music','Не удалось загрузить музыку'))}};
 $('quit').onclick=()=>{cancelAnimationFrame(raf);stopAll();mode='idle';show('home');homeInit()};
 function mid(html){$('mid').innerHTML=html}
-function startTest(){track('play');results=[];raws=[];clip=0;runClip()}
+function startTest(){track('play');results=[];raws=[];clip=0;combo=0;maxCombo=0;perfects=0;hits=0;liveErr=[];liveAdj=0;lastPart=null;$('combo').innerHTML='';runClip()}
 async function runClip(){const k=clip,c=SONGS[k];show('pad');$('padTitle').textContent=SONGS.length>1?`${k+1}/${SONGS.length}`:'';$('prog').style.width='0';
  $('hint').style.opacity=k===0?1:0;
  mid(`<div class="tag">${esc(c.by)}</div><h2 class="disp" style="font-size:clamp(30px,8vw,56px)">${esc(c.name)}</h2>`);
@@ -332,6 +349,7 @@ async function runClip(){const k=clip,c=SONGS[k];show('pad');$('padTitle').textC
   if(now>=t0&&now<m0){const n=4-Math.floor((now-t0)/spb);if(n!==shown){shown=n;mid(`<div class="count">${n}</div>`)}}
   else if(now>=m0&&shown!==0){shown=0;mid('')}
   if(now>m0+6)$('hint').style.opacity=0;
+  {const bt=now>=t0?(now-t0)/spb:-1,pl=$('pulse');if(bt>=0&&now<end){const ph=bt%1;pl.classList.add('on');pl.style.transform=`scale(${1+.16*Math.exp(-ph*7)})`}else pl.classList.remove('on')}
   $('prog').style.width=Math.max(0,Math.min(100,(now-m0)/(end-m0)*100))+'%';
   if(now<end+.3){raf=requestAnimationFrame(loop);return}
   mode='idle';stopAll();raws.push({k,taps:taps.map(t=>({t:t-m0}))});clip++;
@@ -358,17 +376,27 @@ function fxLoop(now){fg.clearRect(0,0,innerWidth,innerHeight);sparks=sparks.filt
  fg.globalAlpha=1;if(sparks.length)requestAnimationFrame(fxLoop);else fxOn=false}
 function liveColor(t){if(!cur)return '#fff';const rel=t-cur.m0-liveOff;let best=null,bd=.09;
  SID.forEach(id=>EVENTS[cur.k][id].forEach(e=>{const d=Math.abs(e.t-rel);if(d<bd){bd=d;best=id}}));return best?S[best].c:'rgba(255,255,255,.6)'}
+const JUDGE={p:[tr('PERFECT','ИДЕАЛЬНО'),'#fff'],g:[tr('GOOD','ХОРОШО'),'rgba(255,255,255,.85)'],m:[tr('MISS','МИМО'),'rgba(255,255,255,.45)']};
+function judge(t){if(!cur)return;const c=SONGS[cur.k],spb=spbOf(c),rel=t-cur.m0-liveOff-liveAdj;if(rel<4*spb-.12)return;
+ let best=null,bd=.07,bsd=0,same=null;SID.forEach(id=>{const ev=EVENTS[cur.k][id];if(!ev.length)return;const dd=-nearest(ev.map(e=>e.t),rel);if(Math.abs(dd)<=.07){if(id===lastPart)same=dd;if(Math.abs(dd)<bd){bd=Math.abs(dd);bsd=dd;best=id}}});
+ const d=same!=null?same:best?bsd:1,ad=Math.abs(d),k=ad<=.035?'p':ad<=.07?'g':'m';
+ if(k!=='m'&&same==null&&lastPart&&combo>0)combo=0;if(k!=='m')lastPart=same!=null?lastPart:best;
+ if(ad<.15){liveErr.push(d);if(liveErr.length>10)liveErr.shift();if(liveErr.length>=6){const z=[...liveErr].sort((a,b)=>a-b);liveAdj=Math.max(-.08,Math.min(.08,liveAdj+.08*z[z.length>>1]))}}
+ if(k==='m')combo=0;else{combo++;hits++;if(k==='p')perfects++;if(combo>maxCombo)maxCombo=combo}
+ const j=$('judge');j.textContent=JUDGE[k][0];j.style.color=k==='m'?JUDGE.m[1]:liveColor(t);j.classList.remove('go');void j.offsetWidth;j.classList.add('go');
+ const cb=$('combo');if(combo>=3){cb.innerHTML=`<b>${combo}</b><span>${tr('COMBO','КОМБО')}</span>`;const b=cb.querySelector('b');b.classList.add('bump');setTimeout(()=>b.classList.remove('bump'),80)}else cb.innerHTML='';
+ if(k==='p')haptic&&0}
 pad.addEventListener('touchstart',e=>{if(!e.target.closest('button'))e.preventDefault()},{passive:false});
 pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();if(mode!=='tap')return;haptic('light');
- const t=tapTime(e);taps.push(t);burst(e.clientX,e.clientY,liveColor(t))});
-document.addEventListener('keydown',e=>{if(mode!=='tap'||e.repeat||e.key==='Tab'||e.key==='Escape')return;e.preventDefault();const t=tapTime(e);taps.push(t);burst(innerWidth/2,innerHeight/2,liveColor(t))});
+ const t=tapTime(e);taps.push(t);burst(e.clientX,e.clientY,liveColor(t));judge(t)});
+document.addEventListener('keydown',e=>{if(mode!=='tap'||e.repeat||e.key==='Tab'||e.key==='Escape')return;e.preventDefault();const t=tapTime(e);taps.push(t);burst(innerWidth/2,innerHeight/2,liveColor(t));judge(t)});
 
 /* ===== result story ===== */
 let slides=[],si=0,unlocked=false;
 function buildSlides(){slides=[];
  if(!sum){slides.push(()=>tr(`<div class="tag">Hmm</div><div class="typ">Not enough taps</div><p class="line">Tap along the whole time, to any part you like.</p><div class="acts"><button class="btn" data-act="again">Try again</button></div>`,`<div class="tag">Хм</div><div class="typ">Мало тапов</div><p class="line">Тапай всё время, под любую партию.</p><div class="acts"><button class="btn" data-act="again">Ещё раз</button></div>`));return}
  const T=TYPES[sum.type];
- slides.push(()=>`<div class="tag">${tr('Music Complexity Perception Score','Индекс восприятия музыки')}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div>${brag()?`<p class="line" style="font-weight:800;opacity:1">${brag()}</p>`:''}<p class="line">${esc(T.line)}</p><div class="acts"><button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button></div>`);
+ slides.push(()=>`<div class="tag">${tr('Music Complexity Perception Score','Индекс восприятия музыки')}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div>${brag()?`<p class="line" style="font-weight:800;opacity:1">${brag()}</p>`:''}<p class="line">${esc(T.line)}</p><div class="stats"><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span>${sum.ms!=null?`<span>⚡ ±${sum.ms} ${tr('ms','мс')}</span>`:''}</div><div class="acts"><button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button></div>`);
  if(rival)slides.push(()=>`<div class="tag">${tr('You vs your friend','Ты против друга')}</div><div class="vsrow"><div><b>${sum.score}</b><span>${tr('You','Ты')}</span></div><div><b style="opacity:.55">${rival.s}</b><span>${tr('Friend','Друг')}</span></div></div><div class="typ" style="font-size:clamp(28px,8vw,48px);margin-top:20px">${sum.score>rival.s?tr('You win.','Ты победил.'):sum.score===rival.s?tr('Dead heat.','Ничья.'):tr('They got you.','Друг сильнее.')}</div>`);
  if(!unlocked)slides.push(()=>`<div class="tag">${tr('Bonus','Бонус')}</div><div class="typ">${tr('Full breakdown','Полный разбор')}</div><p class="line">${tr('Your accuracy in milliseconds, what you locked onto, and every song\'s score.','Точность в миллисекундах, что ты слушал и счёт по каждой песне.')}</p><div class="acts"><button class="btn" data-act="sharefree">${tr('Challenge a friend: unlock free','Вызови друга: откроется бесплатно')}</button><button class="btn ghost" data-act="unlock">${tr('▶ Or watch a short ad','▶ Или за короткую рекламу')}</button></div><p class="tiny">${tr('Free result is already yours. Tap the right side to skip.','Результат уже твой бесплатно. Тапни справа, чтобы пропустить.')}</p>`);
  else{
@@ -396,7 +424,7 @@ function act(a){
  if(a==='unlock')unlock();
  if(a==='sharefree'){track('sharefree');shareIt();setTimeout(()=>{unlocked=true;const k=si;buildSlides();drawBars();si=k;renderSlide()},600)}
  if(a==='how')openHow()}
-function shareText(){const T=TYPES[sum.type];const q=pctOf(sum.score),b=q>=40;return tr(`I scored ${sum.score}/100 on Layertap${b?` (better than ${q}% of players)`:''} 🎧 I'm ${T.name}. Can you beat me?`,`Я набрал ${sum.score}/100 в Layertap${b?` — лучше, чем ${q}% игроков`:''} 🎧 Я ${T.name}. Слабо побить?`)}
+function shareText(){const T=TYPES[sum.type];const q=pctOf(sum.score),b=q>=40;return tr(`I scored ${sum.score}/100 on Layertap${b?` (better than ${q}% of players)`:''} 🎧 Combo ${maxCombo} 🔥 I'm ${T.name}. Can you beat me?`,`Я набрал ${sum.score}/100 в Layertap${b?` — лучше, чем ${q}% игроков`:''} 🎧 Комбо ${maxCombo} 🔥 Я ${T.name}. Слабо побить?`)}
 function shareLink(){return `${SHARE_URL}?startapp=vs-${sum.score}-${sum.type}`}
 async function shareIt(){track('share');const text=shareText(),url=shareLink();
  if(WA){haptic('medium');WA.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);return}
@@ -408,7 +436,7 @@ function shareCard(){const T=TYPES[sum.type],c=document.createElement('canvas');
  g.globalAlpha=1;g.fillStyle='#fff';g.textAlign='center';
  g.font='600 40px Unbounded, sans-serif';g.fillText('LAYERTAP',540,130);
  g.font='800 400px Unbounded, sans-serif';g.fillText(String(sum.score),540,620);
- g.font='800 44px Unbounded, sans-serif';g.fillText(gradeOf(sum.score).toUpperCase(),540,720);
+ g.font='800 44px Unbounded, sans-serif';g.fillText(gradeOf(sum.score).toUpperCase()+'  ·  '+tr('COMBO ','КОМБО ')+maxCombo,540,720);
  g.font='800 84px Unbounded, sans-serif';const w=T.name.split(' '),l1=w.slice(0,2).join(' '),l2=w.slice(2).join(' ');
  g.fillText(l1,540,890);if(l2)g.fillText(l2,540,990);
  g.font='800 46px Manrope, sans-serif';g.fillText(tr('Can you beat me?','Сможешь побить?'),540,1180);
@@ -441,7 +469,7 @@ if(RU){document.documentElement.lang='ru';const set=(q,h)=>{const e=document.que
  set('#reveal','Открыть результат');set('#storyClose','Готово');set('#adClose','Продолжить');set('#ad small','Здесь будет реклама.')}
 $('home').querySelector('.sub').textContent=tr(`Tap to the beat. ${SECS} seconds.`,`Тапай в бит. ${SECS} секунд.`);
 homeInit();
-window.__layertap={SONGS,EVENTS,DIFF,scoreClip,scoreAll,summarize,estimateOffset,demo(rs){results=rs;sum=summarize(rs);theme(TYPES[sum.type].m);openStory()},goSlide(i){si=i;renderSlide()}};
+window.__layertap={get cur(){return cur},heardNow:()=>heardNow(),SONGS,EVENTS,DIFF,scoreClip,scoreAll,summarize,estimateOffset,demo(rs){results=rs;sum=summarize(rs);theme(TYPES[sum.type].m);openStory()},goSlide(i){si=i;renderSlide()}};
 }
 </script>
 </body>
