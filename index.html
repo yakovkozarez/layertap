@@ -169,8 +169,7 @@ const ADSGRAM_INTER='int-65487';       // Adsgram block id for the "play again" 
 const WA=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null; // null when opened outside Telegram
 const SHARE_URL=`https://t.me/${TG_BOT}/${TG_APP}`;
 if(WA){try{WA.ready();WA.expand();WA.disableVerticalSwipes&&WA.disableVerticalSwipes();WA.setHeaderColor&&WA.setHeaderColor('#120a2a');WA.setBackgroundColor&&WA.setBackgroundColor('#120a2a')}catch(e){}}
-const VAR=(()=>{const sp=((WA&&WA.initDataUnsafe&&WA.initDataUnsafe.start_param)||'')+' '+location.search;const f=/(^|[?&\s])v=?([AP])(?![a-z])/.exec(sp);
- try{let v=f?f[2]:localStorage.getItem('layertap.ab2');if(v!=='A'&&v!=='P')v=Math.random()<.5?'A':'P';localStorage.setItem('layertap.ab2',v);return v}catch(e){return f?f[2]:'A'}})(); // A/B group, see 6b
+const VAR='P'; // A/B group, see 6b
 const SRC=(()=>{const sp=(WA&&WA.initDataUnsafe&&WA.initDataUnsafe.start_param)||'';return sp.startsWith('vs-')?'friend':(sp.replace(/[^a-z0-9_-]/gi,'').slice(0,32)||(WA?'direct':'web'))})();
 const GQ=[];function track(name,open){GQ.push({path:(open?'/open/'+SRC:'/e/'+name)+'~'+VAR,title:open?'open '+SRC:name+' ('+SRC+')',event:!open});
  (function flush(n){if(window.goatcounter&&goatcounter.count){while(GQ.length)try{goatcounter.count(GQ.shift())}catch(e){}}else if(n<40)setTimeout(()=>flush(n+1),500)})(0)}
