@@ -180,7 +180,7 @@ const LANG=((window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&T
 const RU=/^(ru|uk|be|kk)/.test(LANG)||/[?&]lang=ru/.test(location.search);
 const tr=(en,ru)=>RU?ru:en;
 if(RU){const SN={elise:['К Элизе','Бетховен · lo-fi'],king:['В пещере горного короля','Григ · рок'],rag:['The Entertainer','Джоплин · регтайм']};SONGS.forEach(c=>{if(SN[c.id]){c.name=SN[c.id][0];c.by=SN[c.id][1]}})}
-if(VAR==='P'){SONGS.length=0;[{"id":"phonk","bpm":156.0,"bars":12,"notes":{"drums":[6.0,7.5,9.5,11.0,13.0,14.0,17.5,19.0,21.0,22.0,23.5,25.5,27.0,29.0,30.0,33.5,35.0,37.0,38.0,39.5,41.5,43.0,45.0,46.0],"bass":[13.5,14.0,15.5,17.0,21.5,22.0,25.0,27.0,29.0,33.0,41.0],"guitar":[],"voice":[0.0,1.0,1.5,3.0,3.5,4.0,5.0,5.5,6.0,7.5,8.0,9.0,9.5,11.0,11.5,12.0,13.0,15.5,16.0,17.0,17.5,19.5,20.0,21.0,23.5,24.0,25.5]},"name":"Phonk","by":"SolarFlex","name_ru":"\u0424\u043e\u043d\u043a","by_ru":"SolarFlex"},{"id":"brphonk","bpm":130.0,"bars":10,"notes":{"drums":[0.0,0.5,1.0,2.5,3.0,4.0,5.0,5.5,9.0,10.0,11.0,12.0,13.0,16.5,17.0,19.0,20.0,20.5,21.0,22.0,23.0,24.0,25.0,26.5,27.0,28.0,28.5,29.0,30.0,31.0,32.0,32.5,33.0,34.0,35.0,36.0,36.5,37.0,38.0,38.5,39.0],"bass":[],"guitar":[1.75,2.5,3.5,4.0,5.75,6.5,7.5,8.0,9.75,10.5,11.5,13.75,14.5,15.5,16.0,17.75,18.5,19.5,20.0,21.75,22.5,23.5,24.0,25.75,26.5,27.5,29.75,30.5,31.5,33.75,34.5,35.5,37.75,38.5,39.5],"voice":[1.5,2.0,2.5,3.0,4.5,5.5,6.0,7.0,8.5,9.5,10.0,10.5,11.0,12.5,13.5,14.0,14.5,15.0,33.5,34.0,34.5,35.0,36.5,37.5,38.0,39.0]},"name":"Brazilian Phonk","by":"Sub Clair","name_ru":"\u0411\u0440\u0430\u0437\u0438\u043b\u044c\u0441\u043a\u0438\u0439 \u0444\u043e\u043d\u043a","by_ru":"Sub Clair"}].forEach(c=>{if(RU){c.name=c.name_ru;c.by=c.by_ru}SONGS.push(c)})}
+if(VAR==='P'){SONGS.length=0;[{"id":"phonk","bpm":156.0,"bars":16,"notes":{"drums":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,7.5,8.0,9.0,9.5,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,17.5,18.0,19.0,20.0,21.0,22.0,23.0,23.5,24.0,25.0,25.5,26.0,27.0,29.0,30.0,31.0,32.0,33.0,33.5,34.0,35.0,36.0,37.0,38.0,39.0,39.5,40.0,41.0,41.5,42.0,43.0,44.0,45.0,46.0,47.0,48.0,49.0,49.5,50.0,51.0,52.0,53.0,54.0,55.0,55.5,56.0,57.0,57.5,58.0,59.0,60.0,61.0,62.0,63.0],"bass":[13.5,14.0,15.5,17.0,21.5,22.0,25.0,27.0,33.0,41.0,49.0,53.0,57.0],"guitar":[],"voice":[0.0,1.0,1.5,3.0,3.5,4.0,5.0,5.5,6.0,7.5,8.0,9.0,9.5,11.0,11.5,12.0,13.0,15.5,16.0,17.0,17.5,19.5,20.0,21.0,23.5,24.0,25.5]},"name":"Phonk","by":"SolarFlex","name_ru":"\u0424\u043e\u043d\u043a","by_ru":"SolarFlex"}].forEach(c=>{if(RU){c.name=c.name_ru;c.by=c.by_ru}SONGS.push(c)})}
 const TOL=.085,SHARED=.04,PRIOR=-.02;
 // lifts the middle of the scale (40->47, 50->58, 60->67, 80->84); below 25 unchanged so random tapping stays low
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
@@ -320,7 +320,7 @@ $('go').onclick=async()=>{track('tap-play');const b=$('go');await ensureCtx();b.
 $('quit').onclick=()=>{cancelAnimationFrame(raf);stopAll();mode='idle';show('home');homeInit()};
 function mid(html){$('mid').innerHTML=html}
 function startTest(){track('play');results=[];raws=[];clip=0;runClip()}
-async function runClip(){const k=clip,c=SONGS[k];show('pad');$('padTitle').textContent=`${k+1}/${SONGS.length}`;$('prog').style.width='0';
+async function runClip(){const k=clip,c=SONGS[k];show('pad');$('padTitle').textContent=SONGS.length>1?`${k+1}/${SONGS.length}`:'';$('prog').style.width='0';
  $('hint').style.opacity=k===0?1:0;
  mid(`<div class="tag">${esc(c.by)}</div><h2 class="disp" style="font-size:clamp(30px,8vw,56px)">${esc(c.name)}</h2>`);
  await ensureCtx();const b=await loadSong(k);
@@ -412,7 +412,7 @@ function shareCard(){const T=TYPES[sum.type],c=document.createElement('canvas');
  g.font='800 84px Unbounded, sans-serif';const w=T.name.split(' '),l1=w.slice(0,2).join(' '),l2=w.slice(2).join(' ');
  g.fillText(l1,540,890);if(l2)g.fillText(l2,540,990);
  g.font='800 46px Manrope, sans-serif';g.fillText(tr('Can you beat me?','Сможешь побить?'),540,1180);
- g.font='700 34px Manrope, sans-serif';g.globalAlpha=.8;g.fillText(brag()||tr(`Tap along to ${SONGS.length} songs · ${SECS} seconds`,`Тапай под ${SONGS.length} песни · ${SECS} секунд`),540,1240);
+ g.font='700 34px Manrope, sans-serif';g.globalAlpha=.8;g.fillText(brag()||tr(`Tap to the beat · ${SECS} seconds`,`Попади в бит · ${SECS} секунд`),540,1240);
  return c.toDataURL('image/png')}
 function openHow(){
  $('sheetBox').innerHTML=RU?`<h2>Как считается счёт</h2><ol>
@@ -439,7 +439,7 @@ if(RU){document.documentElement.lang='ru';const set=(q,h)=>{const e=document.que
  set('#home h1','Какой ты слушатель?');set('#home .tiny','Включи звук · тапай в любом месте экрана');
  set('#quit','Выйти');set('#hint','Тапай под барабаны, бас или мелодию');set('#gate h2','Результат готов');set('#gate .sub','Посмотри короткую рекламу, чтобы его открыть.');
  set('#reveal','Открыть результат');set('#storyClose','Готово');set('#adClose','Продолжить');set('#ad small','Здесь будет реклама.')}
-$('home').querySelector('.sub').textContent=tr(`Tap along to ${SONGS.length} songs. ${SECS} seconds.`,`Тапай под ${SONGS.length} песни. ${SECS} секунд.`);
+$('home').querySelector('.sub').textContent=tr(`Tap to the beat. ${SECS} seconds.`,`Тапай в бит. ${SECS} секунд.`);
 homeInit();
 window.__layertap={SONGS,EVENTS,DIFF,scoreClip,scoreAll,summarize,estimateOffset,demo(rs){results=rs;sum=summarize(rs);theme(TYPES[sum.type].m);openStory()},goSlide(i){si=i;renderSlide()}};
 }
