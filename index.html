@@ -112,7 +112,7 @@ body{margin:0;background:var(--m0);color:var(--ink);font:17px/1.45 Manrope,syste
 /* live game feel */
 .pulse{position:absolute;left:50%;top:50%;width:min(62vmin,330px);height:min(62vmin,330px);margin:calc(min(62vmin,330px)/-2) 0 0 calc(min(62vmin,330px)/-2);border-radius:50%;border:3px solid rgba(255,255,255,.55);box-shadow:0 0 60px rgba(255,255,255,.18),inset 0 0 60px rgba(255,255,255,.12);z-index:1;pointer-events:none;opacity:0;transition:opacity .4s,border-color .15s}
 .pulse.on{opacity:1}
-.judge{position:absolute;left:0;right:0;top:calc(50% - min(31vmin,165px) - 64px);z-index:4;pointer-events:none;font:800 30px/1 Unbounded,sans-serif;letter-spacing:.04em;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+.judge{position:absolute;left:0;right:0;top:calc(50% - 110px);z-index:4;pointer-events:none;font:800 30px/1 Unbounded,sans-serif;letter-spacing:.04em;opacity:0;text-shadow:0 4px 24px rgba(0,0,0,.35)}
 .judge.go{animation:jg .55s cubic-bezier(.2,.9,.3,1.3) forwards}
 @keyframes jg{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.12)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-14px)}}
 .combo{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center}
@@ -144,7 +144,7 @@ body{margin:0;background:var(--m0);color:var(--ink);font:17px/1.45 Manrope,syste
 <section class="screen" id="pad">
   <canvas id="fx"></canvas>
   <div class="top"><button class="pill" id="quit">Quit</button><span id="padTitle"></span><span></span></div>
-  <div class="pulse" id="pulse"></div><div class="combo" id="combo"></div><div class="judge" id="judge"></div>
+  <div class="combo" id="combo"></div><div class="judge" id="judge"></div>
   <div class="mid" id="mid"></div>
   <div class="hint" id="hint">Tap to the drums, the bass or the tune</div>
   <div class="bar"><i id="prog"></i></div>
@@ -195,7 +195,7 @@ const LANG=((window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&T
 const RU=/^(ru|uk|be|kk)/.test(LANG)||/[?&]lang=ru/.test(location.search);
 const tr=(en,ru)=>RU?ru:en;
 if(RU){const SN={elise:['К Элизе','Бетховен · lo-fi'],king:['В пещере горного короля','Григ · рок'],rag:['The Entertainer','Джоплин · регтайм']};SONGS.forEach(c=>{if(SN[c.id]){c.name=SN[c.id][0];c.by=SN[c.id][1]}})}
-if(VAR==='P'){SONGS.length=0;[{"id":"phonk","bpm":156.0,"bars":16,"notes":{"drums":[0.0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,7.5,8.0,9.0,9.5,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,17.5,18.0,19.0,20.0,21.0,22.0,23.0,23.5,24.0,25.0,25.5,26.0,27.0,29.0,30.0,31.0,32.0,33.0,33.5,34.0,35.0,36.0,37.0,38.0,39.0,39.5,40.0,41.0,41.5,42.0,43.0,44.0,45.0,46.0,47.0,48.0,49.0,49.5,50.0,51.0,52.0,53.0,54.0,55.0,55.5,56.0,57.0,57.5,58.0,59.0,60.0,61.0,62.0,63.0],"bass":[13.5,14.0,15.5,17.0,21.5,22.0,25.0,27.0,33.0,41.0,49.0,53.0,57.0],"guitar":[],"voice":[0.0,1.0,1.5,3.0,3.5,4.0,5.0,5.5,6.0,7.5,8.0,9.0,9.5,11.0,11.5,12.0,13.0,15.5,16.0,17.0,17.5,19.5,20.0,21.0,23.5,24.0,25.5]},"name":"Phonk","by":"SolarFlex","name_ru":"\u0424\u043e\u043d\u043a","by_ru":"SolarFlex"},{"id":"circle","bpm":129.2,"bars":10,"notes":{"drums":[0.238,0.963,1.475,1.975,2.488,2.975,3.763,3.988,4.988,5.5,6.0,6.275,6.788,7.513,7.788,8.0,8.288,8.513,9.013,10.025,10.3,10.55,11.025,11.525,12.038,12.325,13.55,14.038,14.313,14.55,15.538,15.813,16.025,16.3,17.038,17.55,18.563,18.825,19.038,19.538,19.813,20.038,20.313,20.55,21.038,21.55,21.838,22.038,22.313,23.025,23.538,24.025,24.55,25.038,25.538,25.8,26.038,26.288,27.513,28.0,29.0,30.513,32.0,32.5,32.988,33.5,34.225,34.488,35.463,35.963,36.463,36.938,37.438,38.2,38.7,39.675],"bass":[],"guitar":[],"voice":[]},"name":"Drum Circle","name_ru":"\u0411\u0430\u0440\u0430\u0431\u0430\u043d\u043d\u044b\u0439 \u043a\u0440\u0443\u0433","by":"Alana Jordan","by_ru":"Alana Jordan"}].forEach(c=>{if(RU){c.name=c.name_ru;c.by=c.by_ru}SONGS.push(c)})}
+if(VAR==='P'){SONGS.length=0;[{"id":"phonk","bpm":156.0,"bars":16,"notes":{"drums":[6.0,7.5,9.5,11.0,13.0,14.0,17.5,19.0,21.0,22.0,23.5,25.5,27.0,29.0,30.0,33.5,35.0,37.0,38.0,39.5,41.5,43.0,45.0,46.0,49.5,51.0,53.0,54.0,55.5,57.5,59.0,60.0,61.0,62.0],"bass":[13.5,14.0,15.5,17.0,21.5,22.0,25.0,27.0,33.0,41.0,49.0,53.0,57.0],"guitar":[],"voice":[0.0,1.0,1.5,3.0,3.5,4.0,5.0,5.5,6.0,7.5,8.0,9.0,9.5,11.0,11.5,12.0,13.0,15.5,16.0,17.0,17.5,19.5,20.0,21.0,23.5,24.0,25.5],"extra":[0.0,0.5,1.0,1.5,2.0,2.5,3.0,4.0,4.5,5.0,5.5,6.5,7.0,8.0,8.5,9.0,10.0,10.5,12.0,12.5,13.5,14.5,15.0,16.0,16.5,17.0,18.0,18.5,20.0,20.5,21.5,22.5,23.0,24.0,24.5,25.0,26.0,26.5,28.5,29.5,31.0,32.0,32.5,33.0,34.0,34.5,36.0,36.5,37.5,39.0,40.0,40.5,41.0,42.0,42.5,44.0,46.5,47.0,48.0,48.5,49.0,50.0,50.5,52.0,52.5,53.5,54.5,55.0,56.0,56.5,57.0,58.0,58.5,60.5,61.5,62.5,63.0]},"name":"Phonk","by":"SolarFlex","name_ru":"\u0424\u043e\u043d\u043a","by_ru":"SolarFlex"},{"id":"circle","bpm":129.2,"bars":10,"notes":{"drums":[0.225,0.463,0.963,1.275,1.475,1.763,1.975,2.25,2.488,2.75,2.975,3.475,3.75,3.975,4.263,4.525,4.975,5.5,6.0,6.263,6.513,6.775,6.988,7.275,7.513,7.775,8.0,8.275,8.5,8.775,9.013,9.525,9.8,10.025,10.288,10.538,10.813,11.013,11.525,11.8,12.038,12.313,12.588,12.8,13.038,14.038,14.313,14.538,14.8,15.013,15.813,16.025,16.3,16.538,17.038,17.55,17.825,18.313,18.563,18.813,19.038,19.325,19.538,19.813,20.038,20.55,21.038,21.538,21.825,22.038,22.313,22.55,22.8,23.025,23.538,23.8,24.025,24.3,24.55,25.025,25.538,25.8,26.025,26.275,26.538,26.775,27.013,27.263,27.513,27.775,28.0,28.263,28.513,28.775,29.0,29.5,29.763,30.025,30.275,30.513,31.513,31.763,32.0,32.275,32.5,32.8,32.975,33.488,34.225,34.475,35.463,35.725,35.95,36.225,36.463,36.938,37.25,37.425,37.688,37.938,38.2,38.463,38.7,38.925,39.675,39.925],"bass":[],"guitar":[],"voice":[]},"name":"Drum Circle","name_ru":"\u0411\u0430\u0440\u0430\u0431\u0430\u043d\u043d\u044b\u0439 \u043a\u0440\u0443\u0433","by":"Alana Jordan","by_ru":"Alana Jordan"}].forEach(c=>{if(RU){c.name=c.name_ru;c.by=c.by_ru}SONGS.push(c)})}
 const TOL=.085,SHARED=.04,PRIOR=-.02;
 // lifts the middle of the scale (40->47, 50->58, 60->67, 80->84); below 25 unchanged so random tapping stays low
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x<0?-y:y};
@@ -245,7 +245,9 @@ function heardNow(){const ts=ctx.getOutputTimestamp&&ctx.getOutputTimestamp();
 function tapTime(e){const now=performance.now();let et=e.timeStamp;if(!(et>0&&et<=now+5&&now-et<500))et=now;return heardNow()-(now-et)/1000}
 
 /* ===== scoring ===== */
-const ONS=SONGS.map((c,k)=>{const s=4*spbOf(c);return SID.flatMap(id=>EVENTS[k][id].map(e=>e.t)).filter(t=>t>=s-1e-6).sort((a,b)=>a-b)});
+const ONS=SONGS.map((c,k)=>{const s=4*spbOf(c);return SID.flatMap(id=>EVENTS[k][id].map(e=>e.t)).concat((c.notes.extra||[]).map(b=>b*spbOf(c))).filter(t=>t>=s-1e-6).sort((a,b)=>a-b)});
+// what the live feedback judges against: each part, with extra hits (hi-hats) counted as drums
+const JEV=SONGS.map((c,k)=>Object.fromEntries(SID.map(id=>[id,EVENTS[k][id].map(e=>e.t).concat(id==='drums'?(c.notes.extra||[]).map(b=>b*spbOf(c)):[]).sort((a,b)=>a-b)])));
 function nearest(a,t){let lo=0,hi=a.length-1;while(hi-lo>1){const m=(lo+hi)>>1;a[m]<t?lo=m:hi=m}return Math.abs(a[lo]-t)<Math.abs(a[hi]-t)?a[lo]-t:a[hi]-t}
 // your phone's sound delay plus your habit of tapping early or late, found from the taps themselves
 function estimateOffset(raws,prior){let best=prior,bs=-1;
@@ -274,13 +276,15 @@ function scoreClip(k,raw,off,ev){
  const fu={};SID.forEach(id=>{const n=uniq[id].filter(Boolean).length;fu[id]=n<5?null:chu[id]>=.999?0:Math.max(0,Math.min(1,(first.ru[id]-chu[id])/(1-chu[id])))});
  const E=ev||Object.fromEntries(SID.map(id=>[id,(fu[id]!=null?fu[id]:0)]));
  const fin=assign(tt,E),prec=tt.length?fin.matched/tt.length:0;
- const acc=pc>=.999?0:Math.max(0,Math.min(1,(prec-pc)/(1-pc)));
+ // timing: how close each tap was to the nearest real note (capped at 100 ms); 14 ms or better counts as perfect, 50 ms (about what random taps get in busy music) as zero
+ const ons=ONS[k],mae=tt.length?tt.reduce((a,x)=>a+Math.min(.1,Math.abs(nearest(ons,x))),0)/tt.length:.1;
+ const acc=Math.max(0,Math.min(1,(.05-mae)/(.05-.014)));
  const share={};SID.forEach(id=>share[id]=fin.matched?fin.tp.filter(x=>x===id).length/fin.matched:0);
  const engage=Math.min(1,fin.matched/(.5*(w1-w0)/spb));
  const cx=SID.reduce((a,id)=>a+share[id]*Math.min(1,(DIFF[k][id]-1)/2.3),0);
  const nP=SID.filter(id=>share[id]>=.2&&(fu[id]==null||fu[id]>=.2)).length;
  const mult=Math.min(1,.78+.22*cx+.08*Math.max(0,nP-1));
- return {k,n:tt.length,matched:fin.matched,prec,pc,acc,engage,share,cx,fu,nP,T:tt,tapStem:fin.tp,errs:fin.er.filter((e,j)=>fin.tp[j]),
+ return {k,n:tt.length,matched:fin.matched,prec,pc,acc,mae,engage,share,cx,fu,nP,T:tt,tapStem:fin.tp,errs:fin.er.filter((e,j)=>fin.tp[j]),
   score:tt.length<6?null:Math.round(lift(100*Math.pow(acc*engage,.7)*mult))}}
 function scoreAll(raws,off){const r0=raws.map(r=>scoreClip(r.k,r.taps,off)),ev={};
  SID.forEach(id=>{const u=r0.filter(r=>r.fu[id]!=null&&r.n>=6);ev[id]=u.length?avg(u.map(r=>r.fu[id])):0});
@@ -293,7 +297,7 @@ function summarize(rs){
  const top=SID.reduce((a,b)=>share[b]>share[a]?b:a),second=SID.filter(id=>id!==top).reduce((a,b)=>share[b]>share[a]?b:a);
  const type=score<30?'none':(share[second]>=.28&&avg(tv.map(r=>r.nP))>=1.6)?'layers':top;
  const errs=v.flatMap(r=>r.errs),em=avg(errs),ms=errs.length>4?Math.round(avg(errs.map(e=>Math.abs(e-em)))*1000):null;
- return {score,scores,share,acc,prec,type,top,ms,valid:v.length}}
+ return {score,scores,share,acc,prec,type,top,ms,mae:Math.round(avg(v.map(r=>r.mae))*1000),tsongs:tv.map(r=>r.k),valid:v.length}}
 const gradeOf=s=>GRADES.find(g=>s>=g[0])[1];
 
 /* ===== ui helpers ===== */
@@ -339,7 +343,7 @@ $('quit').onclick=()=>{cancelAnimationFrame(raf);stopAll();mode='idle';show('hom
 function mid(html){$('mid').innerHTML=html}
 function startTest(){track('play');results=[];raws=[];clip=0;combo=0;maxCombo=0;perfects=0;hits=0;liveErr=[];liveAdj=0;lastPart=null;$('combo').innerHTML='';runClip()}
 async function runClip(){const k=clip,c=SONGS[k];show('pad');$('padTitle').textContent=SONGS.length>1?`${k+1}/${SONGS.length}`:'';$('prog').style.width='0';
- $('hint').style.opacity=k===0?1:0;
+ {const one=SID.filter(id=>EVENTS[k][id].length).length<2;$('hint').textContent=one?tr('Drums only: hit every beat you hear','Только барабаны: попадай в каждый удар'):tr('Tap to the drums, the bass or the tune','Тапай под барабаны, бас или мелодию');$('hint').style.opacity=(k===0||one)?1:0}
  mid(`<div class="tag">${esc(c.by)}</div><h2 class="disp" style="font-size:clamp(30px,8vw,56px)">${esc(c.name)}</h2>`);
  await ensureCtx();const b=await loadSong(k);
  const spb=spbOf(c),t0=ctx.currentTime+1.4,m0=t0+4*spb,end=m0+clipLen(c);
@@ -350,7 +354,6 @@ async function runClip(){const k=clip,c=SONGS[k];show('pad');$('padTitle').textC
   if(now>=t0&&now<m0){const n=4-Math.floor((now-t0)/spb);if(n!==shown){shown=n;mid(`<div class="count">${n}</div>`)}}
   else if(now>=m0&&shown!==0){shown=0;mid('')}
   if(now>m0+6)$('hint').style.opacity=0;
-  {const bt=now>=t0?(now-t0)/spb:-1,pl=$('pulse');if(bt>=0&&now<end){const ph=bt%1;pl.classList.add('on');pl.style.transform=`scale(${1+.16*Math.exp(-ph*7)})`}else pl.classList.remove('on')}
   $('prog').style.width=Math.max(0,Math.min(100,(now-m0)/(end-m0)*100))+'%';
   if(now<end+.3){raf=requestAnimationFrame(loop);return}
   mode='idle';stopAll();raws.push({k,taps:taps.map(t=>({t:t-m0}))});clip++;
@@ -369,7 +372,7 @@ const pad=$('pad'),fx=$('fx'),fg=fx.getContext('2d');let sparks=[],fxOn=false;
 function fxSize(){const d=Math.min(2,devicePixelRatio||1);fx.width=innerWidth*d;fx.height=innerHeight*d;fg.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',fxSize);fxSize();
 function burst(x,y,c){const n=performance.now();for(let i=0;i<14;i++){const a=i/14*6.283+Math.random()*.4,v=1.5+Math.random()*2.5;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,b:n,c})}
- sparks.push({x,y,ring:1,b:n,c});if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
+ if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
 function fxLoop(now){fg.clearRect(0,0,innerWidth,innerHeight);sparks=sparks.filter(p=>now-p.b<600);
  sparks.forEach(p=>{const q=(now-p.b)/600;fg.globalAlpha=1-q;fg.fillStyle=fg.strokeStyle=p.c;
   if(p.ring){fg.lineWidth=4*(1-q);fg.beginPath();fg.arc(p.x,p.y,20+q*70,0,6.283);fg.stroke()}
@@ -379,7 +382,7 @@ function liveColor(t){if(!cur)return '#fff';const rel=t-cur.m0-liveOff;let best=
  SID.forEach(id=>EVENTS[cur.k][id].forEach(e=>{const d=Math.abs(e.t-rel);if(d<bd){bd=d;best=id}}));return best?S[best].c:'rgba(255,255,255,.6)'}
 const JUDGE={p:[tr('PERFECT','ИДЕАЛЬНО'),'#fff'],g:[tr('GOOD','ХОРОШО'),'rgba(255,255,255,.85)'],m:[tr('MISS','МИМО'),'rgba(255,255,255,.45)']};
 function judge(t){if(!cur)return;const c=SONGS[cur.k],spb=spbOf(c),rel=t-cur.m0-liveOff-liveAdj;if(rel<4*spb-.12)return;
- let best=null,bd=.07,bsd=0,same=null;SID.forEach(id=>{const ev=EVENTS[cur.k][id];if(!ev.length)return;const dd=-nearest(ev.map(e=>e.t),rel);if(Math.abs(dd)<=.07){if(id===lastPart)same=dd;if(Math.abs(dd)<bd){bd=Math.abs(dd);bsd=dd;best=id}}});
+ let best=null,bd=.07,bsd=0,same=null;SID.forEach(id=>{const ev=JEV[cur.k][id];if(!ev.length)return;const dd=-nearest(ev,rel);if(Math.abs(dd)<=.07){if(id===lastPart)same=dd;if(Math.abs(dd)<bd){bd=Math.abs(dd);bsd=dd;best=id}}});
  const d=same!=null?same:best?bsd:1,ad=Math.abs(d),k=ad<=.035?'p':ad<=.07?'g':'m';
  if(k!=='m'&&same==null&&lastPart&&combo>0)combo=0;if(k!=='m')lastPart=same!=null?lastPart:best;
  if(ad<.15){liveErr.push(d);if(liveErr.length>10)liveErr.shift();if(liveErr.length>=6){const z=[...liveErr].sort((a,b)=>a-b);liveAdj=Math.max(-.08,Math.min(.08,liveAdj+.08*z[z.length>>1]))}}
@@ -397,13 +400,13 @@ let slides=[],si=0,unlocked=false;
 function buildSlides(){slides=[];
  if(!sum){slides.push(()=>tr(`<div class="tag">Hmm</div><div class="typ">Not enough taps</div><p class="line">Tap along the whole time, to any part you like.</p><div class="acts"><button class="btn" data-act="again">Try again</button></div>`,`<div class="tag">Хм</div><div class="typ">Мало тапов</div><p class="line">Тапай всё время, под любую партию.</p><div class="acts"><button class="btn" data-act="again">Ещё раз</button></div>`));return}
  const T=TYPES[sum.type];
- slides.push(()=>`<div class="tag">${tr('Music Complexity Perception Score','Индекс восприятия музыки')}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div>${brag()?`<p class="line" style="font-weight:800;opacity:1">${brag()}</p>`:''}<p class="line">${esc(T.line)}</p><div class="stats"><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span>${sum.ms!=null?`<span>⚡ ±${sum.ms} ${tr('ms','мс')}</span>`:''}</div><div class="acts"><button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button></div>`);
+ slides.push(()=>`<div class="tag">${tr('Music Complexity Perception Score','Индекс восприятия музыки')}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div>${brag()?`<p class="line" style="font-weight:800;opacity:1">${brag()}</p>`:''}<p class="line">${esc(T.line)}</p><div class="stats"><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span><span>⚡ ±${sum.mae} ${tr('ms','мс')}</span></div><div class="acts"><button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button></div>`);
  if(rival)slides.push(()=>`<div class="tag">${tr('You vs your friend','Ты против друга')}</div><div class="vsrow"><div><b>${sum.score}</b><span>${tr('You','Ты')}</span></div><div><b style="opacity:.55">${rival.s}</b><span>${tr('Friend','Друг')}</span></div></div><div class="typ" style="font-size:clamp(28px,8vw,48px);margin-top:20px">${sum.score>rival.s?tr('You win.','Ты победил.'):sum.score===rival.s?tr('Dead heat.','Ничья.'):tr('They got you.','Друг сильнее.')}</div>`);
  if(!unlocked)slides.push(()=>`<div class="tag">${tr('Bonus','Бонус')}</div><div class="typ">${tr('Full breakdown','Полный разбор')}</div><p class="line">${tr('Your accuracy in milliseconds, what you locked onto, and every song\'s score.','Точность в миллисекундах, что ты слушал и счёт по каждой песне.')}</p><div class="acts"><button class="btn" data-act="sharefree">${tr('Challenge a friend: unlock free','Вызови друга: откроется бесплатно')}</button><button class="btn ghost" data-act="unlock">${tr('▶ Or watch a short ad','▶ Или за короткую рекламу')}</button></div><p class="tiny">${tr('Free result is already yours. Tap the right side to skip.','Результат уже твой бесплатно. Тапни справа, чтобы пропустить.')}</p>`);
  else{
- slides.push(()=>`<div class="tag">${tr('Your taps that hit a real note','Тапы, попавшие в настоящую ноту')}</div><div class="big2">${pct(sum.prec)}</div><p class="line">${sum.ms!=null?tr(`Off by ${sum.ms} ms on average. A blink takes 100.`,`В среднем мимо на ${sum.ms} мс. Моргание длится 100.`):''}</p>`);
- slides.push(()=>`<div class="tag">${tr('What you locked onto','Что ты слушал')}</div><div class="parts">`+STEMS.map(s=>`<div class="part"><span style="color:${s.c}">${s.name}</span><span class="tr"><i data-w="${Math.round(sum.share[s.id]*100)}" style="background:${s.c}"></i></span><em>${pct(sum.share[s.id])}</em></div>`).join('')+`</div>`);
- slides.push(()=>`<div class="tag">${tr('Song by song','По песням')}</div><div class="songs">`+results.map(r=>`<div class="songrow"><span><span style="font-weight:800">${esc(SONGS[r.k].name)}</span><small>${esc(SONGS[r.k].by)}</small></span><b>${r.score!=null?r.score:'–'}</b></div>`).join('')+`</div>`);
+ slides.push(()=>`<div class="tag">${tr('How close your taps were','Насколько точно ты попадал')}</div><div class="big2">±${sum.mae}<span style="font-size:.35em"> ${tr('ms','мс')}</span></div><p class="line">${tr(`That is how far an average tap was from the nearest real hit. A blink takes 100 ms. Under 20 is elite.`,`Столько в среднем от тапа до ближайшего удара в музыке. Моргание длится 100 мс. Меньше 20 — элита.`)}</p>`);
+ slides.push(()=>`<div class="tag">${tr('What you locked onto','Что ты слушал')}</div><p class="tiny" style="margin:0">${tr('in','в треке')} ${sum.tsongs.map(k=>esc(SONGS[k].name)).join(', ')}</p><div class="parts">`+STEMS.filter(s=>sum.tsongs.some(k=>EVENTS[k][s.id].length)).map(s=>`<div class="part"><span style="color:${s.c}">${s.name}</span><span class="tr"><i data-w="${Math.round(sum.share[s.id]*100)}" style="background:${s.c}"></i></span><em>${pct(sum.share[s.id])}</em></div>`).join('')+`</div>`);
+ slides.push(()=>`<div class="tag">${tr('Song by song','По песням')}</div><div class="songs">`+results.map(r=>`<div class="songrow"><span><span style="font-weight:800">${esc(SONGS[r.k].name)}</span><small>±${Math.round(r.mae*1000)} ${tr('ms','мс')} · ${esc(SONGS[r.k].by)}</small></span><b>${r.score!=null?r.score:'–'}</b></div>`).join('')+`</div>`);
  }
  slides.push(()=>`<img class="shareimg" id="shareImg" alt="Layertap"><p class="tiny">${tr('Press and hold the card to save it for your story','Зажми карточку, чтобы сохранить её для сторис')}</p>
   <div class="acts"><button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button></div><div class="acts" style="margin-top:4px"><button class="lnk" data-act="how">${tr('How the score works','Как считается счёт')}</button></div>`)}
@@ -446,20 +449,20 @@ function shareCard(){const T=TYPES[sum.type],c=document.createElement('canvas');
 function openHow(){
  $('sheetBox').innerHTML=RU?`<h2>Как считается счёт</h2><ol>
  <li>Мы знаем точное время каждой ноты каждого инструмента.</li>
- <li><b>Точность:</b> сколько твоих тапов попало в настоящую ноту (в пределах 85 мс), минус то, что те же тапы набрали бы случайно. У тебя: ${pct(sum.acc)}.</li>
- <li><b>Сложность:</b> партии между ударами (бас, аккорды, мелодия) ценятся выше простого бита. Переключаться между партиями ещё ценнее.</li>
+ <li><b>Точность:</b> для каждого тапа берём расстояние до ближайшего удара в музыке (хэты тоже считаются). В среднем ±14 мс и лучше = максимум, ±50 мс = как тапать наугад. У тебя: ±${sum.mae} мс.</li>
+ <li><b>Сложность:</b> в треке с несколькими партиями бас и мелодия ценятся чуть выше простого бита. Трек только с барабанами — чистый ритм: важна лишь точность.</li>
  <li>Нужно тапать всё время: примерно раз в два удара.</li>
  <li>Задержку звука твоего телефона игра находит сама по тапам.</li></ol>
  <p>Оценки: 0–29 Наугад, 30–54 Разогрев, 55–74 Крепко, 75–89 Острый слух, 90+ Элита. По песням: ${sum.scores.join(', ')}.</p>
- <p>Музыка: Бетховен, Григ и Джоплин, общественное достояние, аранжировки для Layertap. Основано на исследованиях тапания (Repp 2005; Hove et al. 2014). Это игра, а не медицинский или научный тест.</p>
+ <p>Музыка: Pixabay (лицензия Pixabay). Основано на исследованиях тапания (Repp 2005; Hove et al. 2014). Это игра, а не медицинский или научный тест.</p>
  <div class="acts"><button class="btn sm" id="sheetClose">Закрыть</button></div>`:`<h2>How the score works</h2><ol>
  <li>We know the exact time of every note of every instrument.</li>
- <li><b>Accuracy:</b> how many of your taps land on a real note (within 85 ms), minus what the same taps would hit by luck. Yours: ${pct(sum.acc)}.</li>
- <li><b>Complexity:</b> parts between the beats (bass, chords, tune) count more than the plain beat. Mixing parts counts extra.</li>
+ <li><b>Accuracy:</b> each tap is measured to the nearest real hit in the music (hi-hats count). ±14 ms or better on average is max, ±50 ms is like random. Yours: ±${sum.mae} ms.</li>
+ <li><b>Complexity:</b> in multi-part tracks bass and tune count a bit more than the plain beat. A drums-only track is pure rhythm: only accuracy matters.</li>
  <li>You need to keep tapping: about one tap every two beats.</li>
  <li>Your phone's sound delay is found from your taps, no setup.</li></ol>
  <p>Grades: 0–29 Random, 30–54 Warming up, 55–74 Solid, 75–89 Sharp, 90+ Elite. Song scores ${sum.scores.join(', ')}.</p>
- <p>Music: Beethoven, Grieg and Joplin, all public domain, arranged for Layertap. Built on tapping research (Repp 2005; Hove et al. 2014). A fun game, not a medical or academic test.</p>
+ <p>Music: Pixabay (Pixabay license). Built on tapping research (Repp 2005; Hove et al. 2014). A fun game, not a medical or academic test.</p>
  <div class="acts"><button class="btn sm" id="sheetClose">Close</button></div>`;
  overlay('sheet',true);$('sheetClose').onclick=()=>overlay('sheet',false)}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')overlay('sheet',false)});
