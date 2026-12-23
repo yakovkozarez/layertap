@@ -127,6 +127,8 @@ body{margin:0;background:var(--m0);color:var(--ink);font:17px/1.45 Manrope,syste
 .lv.cur{border-color:#fff;background:rgba(255,255,255,.14)}.lv:disabled{opacity:.45;cursor:default}
 #lanes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .best{margin-top:14px;font:800 15px Unbounded,sans-serif;color:#fff;opacity:.9}
+@media(max-height:800px){.slide{padding-top:64px;padding-bottom:28px}.huge{font-size:clamp(90px,min(40vw,19vh),200px)}.slide .typ{font-size:clamp(28px,8vw,44px)}.slide .line{margin:6px 0}.stats{margin-top:8px}.acts{margin-top:8px}}
+@media(max-height:700px){#home .eq{display:none}.levels{gap:6px;margin-top:12px}.lv{padding:8px 14px}#home .home-btns{margin-top:16px}}
 @media(prefers-reduced-motion:reduce){#mesh i,.eq i,.slide{animation:none}}
 @media(max-height:500px){.slide{padding-top:44px;padding-bottom:70px}.huge{font-size:min(30vh,200px)}.disp{font-size:clamp(30px,7vh,56px)}.home-btns{margin-top:16px}.eq{height:70px;margin-bottom:14px}}
 </style>
