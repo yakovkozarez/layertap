@@ -135,10 +135,10 @@ body{background:var(--bg)!important}
 #mesh{display:none}
 #vig{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,rgba(217,180,106,.10),transparent 60%),radial-gradient(90% 60% at 50% 110%,rgba(170,179,191,.08),transparent 60%)}
 #grain{opacity:.09}
-#ridge{width:min(100%,420px);height:min(26vh,190px);display:block;margin:0 auto 18px}
+#bgl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .wordmark{font:700 12px Manrope,sans-serif;letter-spacing:.42em;color:var(--gold);margin:0 0 14px;padding-left:.42em}
 .disp,.huge,.count,.typ,.big2,.combo b,.vsrow b{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400!important;letter-spacing:-.01em!important}
-.disp{font-size:clamp(44px,12vw,80px);line-height:.95}
+.disp{font-size:clamp(40px,11vw,72px);line-height:.95}
 .disp em,.typ em{font-style:italic;color:var(--gold)}
 .huge{font-size:clamp(150px,50vw,280px);line-height:.8}
 .tag,.top span,.lv b,.best,.grade,.combo span{font-family:Manrope,sans-serif!important;font-weight:700!important;letter-spacing:.18em!important;text-transform:uppercase;font-size:11px!important}
@@ -160,18 +160,19 @@ body{background:var(--bg)!important}
 .sheetbox{background:#141415}.sheetbox ol{color:var(--ink)}
 .toast{background:var(--ink);color:#0a0a0b}
 .best{color:var(--mute)}
-@media(max-height:700px){#ridge{height:min(18vh,120px);margin-bottom:10px}}
+
+.hint{font:600 14px/1.4 Manrope,sans-serif!important;color:var(--mute);max-width:30ch;margin:0 auto}
 @media(prefers-reduced-motion:reduce){#mesh i,.eq i,.slide{animation:none}}
 @media(max-height:500px){.slide{padding-top:44px;padding-bottom:70px}.huge{font-size:min(30vh,200px)}.disp{font-size:clamp(30px,7vh,56px)}.home-btns{margin-top:16px}.eq{height:70px;margin-bottom:14px}}
 </style>
 </head>
 <body>
-<div id="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="vig" aria-hidden="true"></div>
+<div id="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="vig" aria-hidden="true"></div><canvas id="bgl" aria-hidden="true"></canvas>
 <div id="grain" aria-hidden="true"></div>
 
 <section class="screen on" id="home">
   <div class="vs" id="vsBanner" hidden></div>
-  <canvas id="ridge" aria-hidden="true"></canvas><div class="wordmark">LAYERTAP</div>
+  <div class="wordmark">LAYERTAP</div>
   <h1 class="disp">What kind of <em>listener</em> are you?</h1>
   <p class="sub">Tap along to 3 songs. 60 seconds.</p>
   <div class="levels" id="songlist"></div>
@@ -236,9 +237,9 @@ const tr=(en,ru)=>RU?ru:en;
 if(RU){const SN={elise:['К Элизе','Бетховен · lo-fi'],king:['В пещере горного короля','Григ · рок'],rag:['The Entertainer','Джоплин · регтайм']};SONGS.forEach(c=>{if(SN[c.id]){c.name=SN[c.id][0];c.by=SN[c.id][1]}})}
 if(VAR==='P'){SONGS.length=0;[{"id": "phonk", "bpm": 156.0, "bars": 16, "notes": {"drums": [6.0, 7.5, 9.5, 11.0, 13.0, 14.0, 17.5, 19.0, 21.0, 22.0, 23.5, 25.5, 27.0, 29.0, 30.0, 33.5, 35.0, 37.0, 38.0, 39.5, 41.5, 43.0, 45.0, 46.0, 49.5, 51.0, 53.0, 54.0, 55.5, 57.5, 59.0, 60.0, 61.0, 62.0], "bass": [13.5, 14.0, 15.5, 17.0, 21.5, 22.0, 25.0, 27.0, 33.0, 41.0, 49.0, 53.0, 57.0], "guitar": [], "voice": [0.0, 1.0, 1.5, 3.0, 3.5, 4.0, 5.0, 5.5, 6.0, 7.5, 8.0, 9.0, 9.5, 11.0, 11.5, 12.0, 13.0, 15.5, 16.0, 17.0, 17.5, 19.5, 20.0, 21.0, 23.5, 24.0, 25.5], "extra": [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 4.5, 5.0, 5.5, 6.5, 7.0, 8.0, 8.5, 9.0, 10.0, 10.5, 12.0, 12.5, 13.5, 14.5, 15.0, 16.0, 16.5, 17.0, 18.0, 18.5, 20.0, 20.5, 21.5, 22.5, 23.0, 24.0, 24.5, 25.0, 26.0, 26.5, 28.5, 29.5, 31.0, 32.0, 32.5, 33.0, 34.0, 34.5, 36.0, 36.5, 37.5, 39.0, 40.0, 40.5, 41.0, 42.0, 42.5, 44.0, 46.5, 47.0, 48.0, 48.5, 49.0, 50.0, 50.5, 52.0, 52.5, 53.5, 54.5, 55.0, 56.0, 56.5, 57.0, 58.0, 58.5, 60.5, 61.5, 62.5, 63.0]}, "name": "Phonk", "by": "SolarFlex", "name_ru": "Фонк", "by_ru": "SolarFlex"}, {"id": "circle", "bpm": 129.2, "bars": 10, "notes": {"drums": [0.225, 0.463, 0.963, 1.275, 1.475, 1.763, 1.975, 2.25, 2.488, 2.75, 2.975, 3.475, 3.75, 3.975, 4.263, 4.525, 4.975, 5.5, 6.0, 6.263, 6.513, 6.775, 6.988, 7.275, 7.513, 7.775, 8.0, 8.275, 8.5, 8.775, 9.013, 9.525, 9.8, 10.025, 10.288, 10.538, 10.813, 11.013, 11.525, 11.8, 12.038, 12.313, 12.588, 12.8, 13.038, 14.038, 14.313, 14.538, 14.8, 15.013, 15.813, 16.025, 16.3, 16.538, 17.038, 17.55, 17.825, 18.313, 18.563, 18.813, 19.038, 19.325, 19.538, 19.813, 20.038, 20.55, 21.038, 21.538, 21.825, 22.038, 22.313, 22.55, 22.8, 23.025, 23.538, 23.8, 24.025, 24.3, 24.55, 25.025, 25.538, 25.8, 26.025, 26.275, 26.538, 26.775, 27.013, 27.263, 27.513, 27.775, 28.0, 28.263, 28.513, 28.775, 29.0, 29.5, 29.763, 30.025, 30.275, 30.513, 31.513, 31.763, 32.0, 32.275, 32.5, 32.8, 32.975, 33.488, 34.225, 34.475, 35.463, 35.725, 35.95, 36.225, 36.463, 36.938, 37.25, 37.425, 37.688, 37.938, 38.2, 38.463, 38.7, 38.925, 39.675, 39.925], "bass": [], "guitar": [], "voice": []}, "name": "Drum Circle", "name_ru": "Барабанный круг", "by": "Alana Jordan", "by_ru": "Alana Jordan"}, {"id": "rockot", "bpm": 90.03, "bars": 9, "notes": {"drums": [0.95, 1.49, 3.955, 4.983, 5.479, 6.498, 7.988, 8.493, 8.989, 12.987, 13.493, 15.992, 16.985, 17.491, 19.982, 20.504, 21.497, 22.255, 25.478, 27.002, 28.248, 28.971, 29.476, 31.959, 32.952, 33.474], "extra": [2.012, 2.474, 2.979, 6.002, 6.246, 6.751, 7.517, 9.251, 9.486, 9.773, 10.008, 10.244, 10.488, 10.993, 12.003, 13.249, 14.007, 14.242, 17.247, 18.013, 18.248, 18.536, 18.998, 20.74, 20.992, 21.254, 21.994, 22.151, 22.499, 22.996, 23.483, 23.745, 23.98, 24.25, 24.485, 24.982, 25.252, 25.975, 26.245, 27.255, 27.481, 29.25, 29.772, 29.999, 30.487, 30.966, 32.298, 32.481, 34.485], "bass": [1.751, 2.004, 2.256, 2.518, 4.582, 6.977, 7.779, 8.536, 11.001, 14.398, 15.034, 17.526, 18.248, 21.759, 22.987, 23.745, 24.476, 26.262, 26.68, 27.002, 30.26, 31.027, 31.741, 32.76, 33.753, 34.014, 34.258, 34.615, 34.99], "guitar": [], "voice": []}, "name": "Hip-hop", "name_ru": "Хип-хоп", "by": "Rockot", "by_ru": "Rockot"}, {"id": "snow", "bpm": 123.01, "bars": 10, "notes": {"drums": [-0.016, 0.436, 1.495, 2.483, 3.983, 4.482, 5.494, 6.482, 7.993, 8.386, 9.493, 10.493, 11.992, 14.491, 15.991, 16.431, 17.479, 18.478, 19.99, 22.489, 23.988, 24.5, 25.5, 26.488, 27.987, 28.487, 29.487, 30.487, 31.986, 32.438, 34.485, 35.985, 36.485, 37.496, 38.484], "extra": [5.982, 8.993, 9.981, 12.48, 13.48, 20.478, 21.477, 33.486], "bass": [0.019, 1.543, 2.662, 2.995, 3.994, 4.72, 5.518, 6.518, 8.017, 9.54, 10.516, 12.016, 13.515, 16.003, 17.538, 18.514, 19.002, 20.025, 20.525, 21.501, 22.525, 24.036, 24.536, 25.333, 26.381, 28.535, 29.523, 30.534, 32.45, 34.7, 35.009, 35.997, 36.818, 37.52, 38.02], "guitar": [], "voice": [0.496, 0.995, 1.769, 2.281, 3.019, 3.685, 4.328, 5.03, 6.006, 6.506, 7.005, 7.612, 8.374, 8.945, 9.909, 10.754, 11.528, 11.944, 12.516, 13.004, 13.813, 14.42, 15.003, 15.646, 16.396, 17.014, 17.859, 19.383, 19.93, 20.43, 21.406, 22.013, 22.953, 23.37, 23.869, 24.369, 24.941, 25.524, 27.023, 27.63, 28.392, 29.415, 29.856, 30.51, 31.01, 31.439, 32.438, 33.033, 33.64, 34.366, 34.961, 35.39, 36.33, 36.937, 37.389, 38.02, 38.936, 39.377, 39.888]}, "name": "Deep", "name_ru": "Дип", "by": "Ummbrella", "by_ru": "Ummbrella"}].forEach(c=>{if(RU){c.name=c.name_ru;c.by=c.by_ru}SONGS.push(c)})}
 var LV_DEF=[{"id":"circle","name":"Rhythm","name_ru":"Ритм","show":["drums"],"q":1},
- {"id":"rockot","name":"Beat and bass","name_ru":"Бит и бас","show":["drums","bass"]},
- {"id":"snow","name":"Three layers","name_ru":"Три слоя","show":["drums","bass","voice"]},
- {"id":"phonk","name":"Phonk","name_ru":"Фонк","show":["drums","voice"]},
+ {"id":"rockot","name":"Hip-hop","name_ru":"Хип-хоп","show":["drums"]},
+ {"id":"snow","name":"Deep","name_ru":"Дип","show":["drums"]},
+ {"id":"phonk","name":"Phonk","name_ru":"Фонк","show":["drums"]},
  {"id":"phonk","name":"By ear","name_ru":"На слух","show":[]}];
 const TOL=.085,SHARED=.04,PRIOR=-.02;
 /* ===== levels: each plays one song; lanes show when each shown part sounds (you still pick what to follow), the last one has no lanes ===== */
@@ -392,7 +393,7 @@ $('quit').onclick=()=>{cancelAnimationFrame(raf);stopAll();mode='idle';show('hom
 function mid(html){$('mid').innerHTML=html}
 function startTest(){track('play');track('lv'+(level+1));results=[];laneHit=new Set();laneFx=[];raws=[];clip=0;combo=0;maxCombo=0;perfects=0;hits=0;liveErr=[];liveAdj=0;lastPart=null;$('combo').innerHTML='';runClip()}
 async function runClip(){const L=LEVELS[level],k=L.k,c=SONGS[k];show('pad');$('padTitle').textContent=`${tr('Level','Уровень')} ${level+1}/${LEVELS.length}`;$('prog').style.width='0';
- {const n=L.show.length;$('hint').textContent=!n?tr('No lights now. Play by ear: drums, bass or tune','Подсказок нет. Играй на слух: барабаны, бас или мелодия'):n<2?tr('Tap anywhere when a dot reaches the line','Тапай в любом месте, когда точка дойдёт до линии'):tr('Pick one line and follow it. Your choice','Выбери любую линию и иди за ней. Решаешь ты');$('hint').style.opacity=1}
+ {const n=L.show.length;$('hint').textContent=!n?tr('No lights now. Play by ear: drums, bass or tune','Подсказок нет. Играй на слух: барабаны, бас или мелодия'):tr('Gold dots are the main beats. Add your own taps on any sound you hear: that scores extra','Золотые точки — главные биты. Добавляй свои удары в любые звуки музыки — это плюс к счёту');$('hint').style.opacity=1}
  mid(`<div class="tag">${tr('Level','Уровень')} ${level+1} · ${esc(c.name)}</div><h2 class="disp" style="font-size:clamp(30px,8vw,56px)">${esc(L.name)}</h2>`);
  await ensureCtx();const b=await loadSong(k);
  const spb=spbOf(c),t0=ctx.currentTime+1.4,m0=t0+4*spb,end=m0+clipLen(c);
@@ -402,23 +403,24 @@ async function runClip(){const L=LEVELS[level],k=L.k,c=SONGS[k];show('pad');$('p
  const loop=()=>{const now=heardNow();
   if(now>=t0&&now<m0){const n=4-Math.floor((now-t0)/spb);if(n!==shown){shown=n;mid(`<div class="count">${n}</div>`)}}
   else if(now>=m0&&shown!==0){shown=0;mid('')}
-  if(now>m0+6)$('hint').style.opacity=0;
+  if(now>m0+8)$('hint').style.opacity=0;
   drawLanes(now-m0);
   $('prog').style.width=Math.max(0,Math.min(100,(now-m0)/(end-m0)*100))+'%';
   if(now<end+.3){raf=requestAnimationFrame(loop);return}
-  mode='idle';stopAll();lg.clearRect(0,0,innerWidth,innerHeight);raws.push({k,taps:taps.map(t=>({t:t-m0}))});finish()};
+  mode='idle';bgPulse=0;stopAll();lg.clearRect(0,0,innerWidth,innerHeight);raws.push({k,taps:taps.map(t=>({t:t-m0}))});finish()};
  raf=requestAnimationFrame(loop)}
 /* levels with lines: the score is simply the share of the dots you caught on the line you followed (best line wins).
    on time (50 ms) counts 1, close (100 ms) 0.75; taps that hit no sound at all cost a quarter dot each */
-function laneScore(k,taps,off){const LN=LANES[level];if(!LN||!LN.length)return null;
- const all=[].concat(...LN.map(l=>l.ts)),t0=Math.min(...all)-.2,t1=Math.max(...all)+.2;
- const T=taps.map(x=>x.t-off).filter(t=>t>=t0&&t<=t1).sort((a,b)=>a-b);let best=null;
- // candidates: each line alone, or all lines together (for players who hop between them)
- const cands=LN.map(l=>({id:l.id,ts:l.ts}));if(LN.length>1)cands.push({id:'layers',ts:all.slice().sort((a,b)=>a-b)});
- cands.forEach(ln=>{const used=new Set();let cr=0,hit=0;
-  ln.ts.forEach(n=>{let bj=-1,bd=.1;T.forEach((t,j)=>{const d=Math.abs(t-n);if(d<=bd&&!used.has(j)){bd=d;bj=j}});if(bj>=0){used.add(bj);hit++;cr+=bd<=.05?1:.75}});
-  const extra=T.length-hit,v=Math.max(0,Math.min(1,(cr-.5*extra)/Math.max(1,ln.ts.length)));if(!best||v>best.v)best={v,id:ln.id,hit,n:ln.ts.length}});
- return best}
+/* levels with dots: the gold dots are the main beats. score = 80 for catching them (on time 1, close 0.75)
+   + up to 20 for your own extra taps that land on real sounds in the music (hats, bass, tune): that is your feel.
+   taps that hit no sound at all cost half a dot each */
+function laneScore(k,taps,off){const LN=LANES[level];if(!LN||!LN.length)return null;const ts=LN[0].ts,N=Math.max(1,ts.length);
+ const t0=ts[0]-.2,t1=ts[ts.length-1]+.4,T=taps.map(x=>x.t-off).filter(t=>t>=t0&&t<=t1).sort((a,b)=>a-b),ons=ONS[k];
+ const used=new Set();let cr=0,hit=0;
+ ts.forEach(n=>{let bj=-1,bd=.1;T.forEach((t,j)=>{const d=Math.abs(t-n);if(d<=bd&&!used.has(j)){bd=d;bj=j}});if(bj>=0){used.add(bj);hit++;cr+=bd<=.05?1:.75}});
+ let extra=0,stray=0;T.forEach((t,j)=>{if(used.has(j))return;Math.abs(nearest(ons,t))<=.05?extra++:stray++});
+ const feel=Math.min(1,extra/(.6*N)),v=Math.max(0,Math.min(1,.8*cr/N+.2*feel-.5*stray/N));
+ return {v,id:LN[0].id,hit,n:ts.length,extra,stray}}
 function finish(){const off=estimateOffset(raws,saved.offset!=null?saved.offset:PRIOR);saved.offset=saved.offset==null?off:.5*saved.offset+.5*off;liveOff=saved.offset;
  results=scoreAll(raws,off);sum=summarize(results);
  {const ls=laneScore(raws[0].k,raws[0].taps,off);if(ls){if(!sum)sum={score:0,scores:[0],share:{},acc:0,prec:0,type:'none',top:'drums',ms:null,mae:100,tsongs:[raws[0].k],valid:0};sum.score=Math.round(100*ls.v);sum.lane=ls}}
@@ -436,33 +438,30 @@ function fxSize(){const d=Math.min(2,devicePixelRatio||1);fx.width=innerWidth*d;
 const lanes=$('lanes'),lg=lanes.getContext('2d');
 function lanesSize(){const d=Math.min(2,devicePixelRatio||1);lanes.width=innerWidth*d;lanes.height=innerHeight*d;lg.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',lanesSize);lanesSize();
-function drawLanes(rel){const W=innerWidth,H=innerHeight,LN=LANES[level];lg.clearRect(0,0,W,H);if(!LN||!LN.length)return;
+function drawLanes(rel){const W=innerWidth,H=innerHeight,LN=LANES[level];lg.clearRect(0,0,W,H);
+ {let pv=0;const ev=LN&&LN.length?LN[0].ts:(SONGS[LEVELS[level].k].notes.drums||[]).map(b=>b*spbOf(SONGS[LEVELS[level].k]));for(const x of ev){const d=rel-x;if(d>=0&&d<.25)pv=Math.max(pv,1-d/.25)}bgPulse=pv}
+ if(!LN||!LN.length)return;
  const n=LN.length,lw=Math.min(110,W/(n+.6)),x0=W/2-lw*(n-1)/2,Y=H*.74,top=H*.12,AH=1.5,sp=(Y-top)/AH;
  LN.forEach((ln,i)=>{const x=x0+i*lw,col=S[ln.id].c;let fl=0;
   lg.globalAlpha=.16;lg.fillStyle=col;lg.fillRect(x-1,top,2,Y-top);
   for(let j=0;j<ln.ts.length;j++){const t=ln.ts[j],d=t-rel;if(d<-.35)continue;if(d>AH)break;if(laneHit.has(i+':'+j))continue;const miss=d<-.09;
    lg.globalAlpha=d<0?Math.max(0,1+d/.35)*(miss?.45:1):Math.min(1,(AH-d)/.35);lg.fillStyle=miss?'rgba(255,255,255,.35)':col;lg.beginPath();lg.arc(x,Y-d*sp,12,0,6.283);lg.fill()}
   const nowp=performance.now();laneFx.forEach(f=>{if(f.i!==i)return;const q=(nowp-f.b)/320;if(q>1)return;fl=Math.max(fl,1-q);
-   lg.globalAlpha=1-q;lg.strokeStyle=f.p?'#fff':col;lg.lineWidth=3;lg.beginPath();lg.arc(x,Y,14+30*q,0,6.283);lg.stroke()});
+   lg.globalAlpha=1-q;lg.strokeStyle=f.x?'#aab3bf':f.p?'#fff':col;lg.lineWidth=3;lg.beginPath();lg.arc(x,Y,14+30*q,0,6.283);lg.stroke()});
   lg.globalAlpha=.45+.55*fl;lg.fillStyle=col;lg.shadowColor=col;lg.shadowBlur=24*fl;lg.fillRect(x-lw*.36,Y-2-2*fl,lw*.72,4+4*fl);lg.shadowBlur=0;
-  lg.globalAlpha=.95;lg.font='800 13px Manrope,sans-serif';lg.textAlign='center';lg.fillText(S[ln.id].name,x,Y+30)});
+  lg.globalAlpha=.95;lg.font='800 13px Manrope,sans-serif';lg.textAlign='center';lg.fillText(n===1?tr('Main beats','Главные биты'):S[ln.id].name,x,Y+30)});
  laneFx=laneFx.filter(f=>performance.now()-f.b<400);lg.globalAlpha=1}
 addEventListener('resize',fxSize);fxSize();
-{const rc=$('ridge'),rg=rc.getContext('2d');let rw=0,rh=0;
- const rsz=()=>{const d=Math.min(2,devicePixelRatio||1);rw=rc.clientWidth;rh=rc.clientHeight;rc.width=rw*d;rc.height=rh*d;rg.setTransform(d,0,0,d,0,0)};
- addEventListener('resize',rsz);rsz();
- const N=22,ph=[...Array(N)].map((_,i)=>[Math.sin(i*12.9898)*43758%1,Math.sin(i*78.233)*12345%1,Math.sin(i*3.7)*999%1].map(Math.abs));
- const draw=now=>{if(document.getElementById('home').classList.contains('on')){const t=now/1000;rg.clearRect(0,0,rw,rh);
-  const gap=rh/(N+3);
-  for(let i=0;i<N;i++){const y0=gap*(i+3),p=ph[i];rg.beginPath();
-   for(let x=0;x<=rw;x+=3){const u=(x/rw-.5)/.2,env=Math.exp(-u*u)+.04;
-    const a=Math.sin(x*.045+t*(1.1+p[0])+p[1]*9)*.5+Math.sin(x*.11-t*(1.7+p[2])+p[0]*7)*.35+Math.sin(x*.023+t*.6+i)*.4;
-    const y=y0-env*gap*3.2*Math.max(0,.55+a*.6);x?rg.lineTo(x,y):rg.moveTo(x,y)}
-   rg.save();rg.lineTo(rw,rh);rg.lineTo(0,rh);rg.closePath();rg.fillStyle='#0a0a0b';rg.fill();rg.restore();
-   rg.beginPath();for(let x=0;x<=rw;x+=3){const u=(x/rw-.5)/.2,env=Math.exp(-u*u)+.04;
-    const a=Math.sin(x*.045+t*(1.1+p[0])+p[1]*9)*.5+Math.sin(x*.11-t*(1.7+p[2])+p[0]*7)*.35+Math.sin(x*.023+t*.6+i)*.4;
-    const y=y0-env*gap*3.2*Math.max(0,.55+a*.6);x?rg.lineTo(x,y):rg.moveTo(x,y)}
-   rg.lineWidth=1.1;rg.strokeStyle=i===N-7?'rgba(217,180,106,.95)':`rgba(244,241,234,${.25+.5*i/N})`;rg.stroke()}}
+let bgPulse=0;
+{const bc=$('bgl'),bg=bc.getContext('2d');let bw=0,bh=0;
+ const bsz=()=>{const d=Math.min(2,devicePixelRatio||1);bw=innerWidth;bh=innerHeight;bc.width=bw*d;bc.height=bh*d;bg.setTransform(d,0,0,d,0,0)};
+ addEventListener('resize',bsz);bsz();
+ // a few hairline waves across the whole screen; barely there at rest, they swell on the main beats while you play
+ const L=[.16,.27,.38,.5,.62,.73,.84],sm={v:0};
+ const draw=now=>{const t=now/1000,playing=mode==='tap';sm.v+=(bgPulse-sm.v)*.35;bg.clearRect(0,0,bw,bh);
+  L.forEach((yy,i)=>{const y0=bh*yy,amp=(playing?6:9)+sm.v*(i===3?34:18);bg.beginPath();
+   for(let x=0;x<=bw;x+=4){const u=x/bw,env=Math.sin(Math.PI*u);const y=y0+env*amp*(Math.sin(u*6.3+t*(.35+i*.07)+i)*.6+Math.sin(u*15+t*(.6+i*.05)-i*2)*.4);x?bg.lineTo(x,y):bg.moveTo(x,y)}
+   bg.lineWidth=1;bg.strokeStyle=i===3?`rgba(217,180,106,${.22+sm.v*.5})`:`rgba(244,241,234,${.05+.02*(i%2)+sm.v*.08})`;bg.stroke()});
   requestAnimationFrame(draw)};requestAnimationFrame(draw)}
 function burst(x,y,c){const n=performance.now();for(let i=0;i<14;i++){const a=i/14*6.283+Math.random()*.4,v=1.5+Math.random()*2.5;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,b:n,c})}
  if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
@@ -473,14 +472,15 @@ function fxLoop(now){fg.clearRect(0,0,innerWidth,innerHeight);sparks=sparks.filt
  fg.globalAlpha=1;if(sparks.length)requestAnimationFrame(fxLoop);else fxOn=false}
 function liveColor(t){if(!cur)return '#fff';const rel=t-cur.m0-liveOff;let best=null,bd=.09;
  SID.forEach(id=>EVENTS[cur.k][id].forEach(e=>{const d=Math.abs(e.t-rel);if(d<bd){bd=d;best=id}}));return best?S[best].c:'rgba(255,255,255,.6)'}
-const JUDGE={p:[tr('PERFECT','ИДЕАЛЬНО'),'#fff'],g:[tr('GOOD','ХОРОШО'),'rgba(255,255,255,.85)'],m:[tr('MISS','МИМО'),'rgba(255,255,255,.45)']};
+const JUDGE={x:[tr('FEEL +','В ТЕМУ +'),'#aab3bf'],p:[tr('PERFECT','ИДЕАЛЬНО'),'#fff'],g:[tr('GOOD','ХОРОШО'),'rgba(255,255,255,.85)'],m:[tr('MISS','МИМО'),'rgba(255,255,255,.45)']};
 function judge(t){if(!cur)return;
  {const LN=LANES[level];if(LN&&LN.length){const r2=t-cur.m0-liveOff-liveAdj;let bi=-1,bj=-1,bd=.1;
   LN.forEach((ln,i)=>ln.ts.forEach((x,j)=>{const q=Math.abs(x-r2);if(q<bd&&!laneHit.has(i+':'+j)){bd=q;bi=i;bj=j}}));
-  const k=bi<0?'m':bd<=.05?'p':'g';
+  const k=bi>=0?(bd<=.05?'p':'g'):Math.abs(nearest(ONS[cur.k],r2))<=.06?'x':'m';
   if(bi>=0){laneHit.add(bi+':'+bj);laneFx.push({i:bi,b:performance.now(),p:k==='p'});liveErr.push(r2-LN[bi].ts[bj]);if(liveErr.length>10)liveErr.shift();if(liveErr.length>=6){const z=[...liveErr].sort((a,b)=>a-b);liveAdj=Math.max(-.08,Math.min(.08,liveAdj+.08*z[z.length>>1]))}}
+  if(k==='x')laneFx.push({i:0,b:performance.now(),x:1});
   if(k==='m')combo=0;else{combo++;hits++;if(k==='p')perfects++;if(combo>maxCombo)maxCombo=combo}
-  const j=$('judge');j.textContent=JUDGE[k][0];j.style.color=k==='m'?JUDGE.m[1]:k==='p'?'#d9b46a':'#f4f1ea';j.classList.remove('go');void j.offsetWidth;j.classList.add('go');
+  const j=$('judge');j.textContent=JUDGE[k][0];j.style.color=k==='m'?'rgba(244,241,234,.4)':k==='p'?'#d9b46a':k==='x'?'#aab3bf':'#f4f1ea';j.classList.remove('go');void j.offsetWidth;j.classList.add('go');
   const cb=$('combo');if(combo>=3){cb.innerHTML=`<b>${combo}</b><span>${tr('COMBO','КОМБО')}</span>`}else cb.innerHTML='';return}}const c=SONGS[cur.k],spb=spbOf(c),rel=t-cur.m0-liveOff-liveAdj;if(rel<4*spb-.12)return;
  let best=null,bd=.07,bsd=0,same=null;SID.forEach(id=>{const ev=JEV[cur.k][id];if(!ev.length)return;const dd=-nearest(ev,rel);if(Math.abs(dd)<=.07){if(id===lastPart)same=dd;if(Math.abs(dd)<bd){bd=Math.abs(dd);bsd=dd;best=id}}});
  const d=same!=null?same:best?bsd:1,ad=Math.abs(d),k=ad<=.035?'p':ad<=.07?'g':'m';
@@ -506,7 +506,7 @@ function buildSlides(){slides=[];
  const stars=sum.score>=90?3:sum.score>=75?2:sum.score>=PASS?1:0;
  if(nx&&L.show.length){ // levels before the finale: just the score and the way on; the listener type is told after the last level
   const cheer=sum.score>=90?tr('Perfect run!','Чисто!'):sum.score>=75?tr('Great!','Отлично!'):passed?tr('Passed','Пройдено'):tr('Almost','Почти');
-  slides.push(()=>`<div class="tag">${tr('Level','Уровень')} ${level+1} · ${esc(L.name)}</div><div class="huge" id="num">0</div><div class="typ" style="font-size:clamp(28px,8vw,44px)">${cheer}</div><div class="stats" style="font-size:22px"><span style="font-size:22px;letter-spacing:4px;color:var(--gold)">${starsH(stars)}</span></div>${sum.lane?`<p class="line" style="opacity:1">${tr(`Caught ${sum.lane.hit} of ${sum.lane.n} dots · ${sum.lane.id==='layers'?'all lines':S[sum.lane.id].name}`,`Поймал ${sum.lane.hit} из ${sum.lane.n} точек · ${sum.lane.id==='layers'?'все линии':S[sum.lane.id].name}`)}</p>`:''}<div class="stats"><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span><span>⚡ ±${sum.mae} ${tr('ms','мс')}</span></div>${lvLine?`<p class="line" style="font-weight:800;opacity:1">${lvLine}</p>`:''}<div class="acts">${passed?`<button class="btn" data-act="next">${tr('Next level','Дальше')} →</button><button class="btn sm ghost" data-act="again">${tr('Replay','Ещё раз')}</button>`:`<button class="btn" data-act="again">${tr('Try again','Ещё раз')}</button>`}</div>${level===LEVELS.length-2&&passed?`<p class="tiny">${tr('Next: no hints. Then you find out what kind of listener you are.','Дальше без подсказок. После него узнаешь, какой ты слушатель.')}</p>`:''}`);
+  slides.push(()=>`<div class="tag">${tr('Level','Уровень')} ${level+1} · ${esc(L.name)}</div><div class="huge" id="num">0</div><div class="typ" style="font-size:clamp(28px,8vw,44px)">${cheer}</div><div class="stats" style="font-size:22px"><span style="font-size:22px;letter-spacing:4px;color:var(--gold)">${starsH(stars)}</span></div>${sum.lane?`<p class="line" style="opacity:1">${tr(`Main beats ${sum.lane.hit} of ${sum.lane.n}`,`Главные биты: ${sum.lane.hit} из ${sum.lane.n}`)}${sum.lane.extra?` · <span style="color:#aab3bf">${tr(`your own hits +${sum.lane.extra}`,`свои удары в тему +${sum.lane.extra}`)}</span>`:''}</p>`:''}<div class="stats"><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span><span>⚡ ±${sum.mae} ${tr('ms','мс')}</span></div>${lvLine?`<p class="line" style="font-weight:800;opacity:1">${lvLine}</p>`:''}<div class="acts">${passed?`<button class="btn" data-act="next">${tr('Next level','Дальше')} →</button><button class="btn sm ghost" data-act="again">${tr('Replay','Ещё раз')}</button>`:`<button class="btn" data-act="again">${tr('Try again','Ещё раз')}</button>`}</div>${level===LEVELS.length-2&&passed?`<p class="tiny">${tr('Next: no hints. Then you find out what kind of listener you are.','Дальше без подсказок. После него узнаешь, какой ты слушатель.')}</p>`:''}`);
   if(rival)slides.push(()=>`<div class="tag">${tr('You vs your friend','Ты против друга')}</div><div class="vsrow"><div><b>${sum.score}</b><span>${tr('You','Ты')}</span></div><div><b style="opacity:.55">${rival.s}</b><span>${tr('Friend','Друг')}</span></div></div><div class="typ" style="font-size:clamp(28px,8vw,48px);margin-top:20px">${sum.score>rival.s?tr('You win.','Ты победил.'):sum.score===rival.s?tr('Dead heat.','Ничья.'):tr('They got you.','Друг сильнее.')}</div><div class="acts"><button class="btn sm" data-act="share">${tr('Send it back','Ответить другу')}</button>${passed?`<button class="btn sm ghost" data-act="next">${tr('Next level','Дальше')}</button>`:''}</div>`);
   return}
  slides.push(()=>`<div class="tag">${tr('Level','Уровень')} ${level+1} · ${esc(L.name)}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div>${brag()?`<p class="line" style="font-weight:800;opacity:1">${brag()}</p>`:''}<p class="line">${esc(T.line)}</p><div class="stats"><span>${starsH(stars)}</span><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span><span>⚡ ±${sum.mae} ${tr('ms','мс')}</span></div>${lvLine?`<p class="line" style="font-weight:800;opacity:1">${lvLine}</p>`:''}<div class="acts">${passed&&nx?`<button class="btn sm" data-act="next">${tr('Next level','Следующий уровень')}</button><button class="btn sm ghost" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button>`:`<button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button>`}</div>`);
