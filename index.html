@@ -254,6 +254,9 @@ const TYPES={
  bass:{name:tr('The Groove Hunter','Охотник за грувом'),line:tr('You hear the stuff under the stuff.','Ты слышишь то, что спрятано под всем остальным.'),m:['#070b33','#3d5bff','#00d1ff','#6b3dff','#00ffc6']},
  guitar:{name:tr('The Off-Beat Ninja','Ниндзя слабой доли'),line:tr('You live between the beats.','Ты живёшь между ударами.'),m:['#2b1200','#ffb800','#ff5e00','#ff3d3d','#ffe23d']},
  voice:{name:tr('The Melody Chaser','Охотник за мелодией'),line:tr('You follow the tune wherever it runs.','Куда мелодия, туда и ты.'),m:['#002a22','#00e0a4','#00a3ff','#3dff8a','#7b3dff']},
+ kick:{name:tr('The Metronome','Метроном'),line:tr('You lock onto the kick. You are the floor everyone dances on.','Ты держишься за кик. Ты и есть пол, на котором все танцуют.'),m:['#2a0614','#ff3d6e','#ff9a3d','#ff2e93','#ffcf3d']},
+ clap:{name:tr('The Backbeat Keeper','Хранитель бэкбита'),line:tr('You hear the clap, the beat the whole track swings on.','Ты слышишь клэп — долю, на которой качается весь трек.'),m:['#2b1200','#ffb800','#ff5e00','#ff3d3d','#ffe23d']},
+ hat:{name:tr('The Detail Hunter','Охотник за деталями'),line:tr('You catch the quiet hats most people never notice.','Ты ловишь тихие хэты, которые большинство даже не замечает.'),m:['#002a22','#00e0a4','#00a3ff','#3dff8a','#7b3dff']},
  layers:{name:tr('The Conductor','Дирижёр'),line:tr('You jump between parts and land them all.','Прыгаешь между партиями и попадаешь во все.'),m:['#1d0633','#b04dff','#ff3dc8','#3d7bff','#ff8a3d']},
  none:{name:tr('The Free Spirit','Свободный дух'),line:tr('Rhythm? Never met her. One more go?','Ритм? Не, не знакомы. Ещё разок?'),m:['#16162a','#6c6c9a','#b0b0e0','#4d4d7a','#ff3d7f']}};
 const GRADES=[[90,tr('Elite','Элита')],[75,tr('Sharp','Острый слух')],[55,tr('Solid','Крепко')],[30,tr('Warming up','Разогрев')],[0,tr('Random','Наугад')]];
@@ -265,10 +268,20 @@ const SECS=Math.round(SONGS.reduce((a,c)=>a+clipLen(c),0)/5)*5;
    the song's 16th-note grid. when instruments hit together their dots arrive together and one tap catches them all.
    if a line is too busy to play, the weakest positions go first (off-16ths, then off-8ths), so the pattern stays even */
 const LANES=LEVELS.map(L=>{const c=SONGS[L.k],sp=spbOf(c),len=c.bars*4*sp;
- return L.show.map(id=>{let b=(c.notes[id]||[]).filter(x=>x>=-.02&&x*sp<=len);const cap=(id==='hat'?3:2.6)*len;
-  const lvl=x=>{const q=Math.round(x*4);return Math.abs(x*4-q)>.15?3:q%2?2:q%4?1:0};
-  for(const drop of [3,2,1])if(b.length>cap)b=b.filter(x=>lvl(x)<drop);
-  return {id,ts:b.map(x=>x*sp)}})});
+ const lvl=x=>{const q=Math.round(x*4);return Math.abs(x*4-q)>.15?3:q%2?2:q%4?1:0},pri={kick:0,clap:0,bass:1,hat:2};
+ // every moment where something sounds; a moment holds the dots of all instruments that hit together
+ let mom=[];L.show.forEach(id=>(c.notes[id]||[]).forEach(x=>{if(x<-.02||x*sp>len)return;const m=mom.find(m=>Math.abs(m.x-x)<.02);if(m)m.ids.push(id);else mom.push({x,ids:[id]})}));
+ mom.sort((a,b)=>a.x-b.x);const weak=m=>lvl(m.x)*3+Math.min(...m.ids.map(i=>pri[i]))-m.ids.length*.5;
+ const drop=list=>{let w=list[0];list.forEach(m=>{if(weak(m)>weak(w))w=m});mom=mom.filter(m=>m!==w)};
+ // playable like a person plays: at most ~3.6 taps a second on average, never two taps closer than 0.17 s,
+ // and no machine-gun runs: at most 3 fast taps (under 0.22 s apart, faster than 16ths at ~70 bpm feel) in a row. the weakest beats go first
+ for(let g=0;g<400;g++){let done=true;
+  for(let i=1;i<mom.length;i++)if((mom[i].x-mom[i-1].x)*sp<.17){drop([mom[i-1],mom[i]]);done=false;break}
+  if(!done)continue;
+  for(let i=3;i<mom.length;i++){const r=mom.slice(i-3,i+1);if(r.every((m,j)=>!j||(m.x-r[j-1].x)*sp<.22)){drop(r.slice(1));done=false;break}}
+  if(!done)continue;
+  if(mom.length>3.6*len){drop(mom);continue}break}
+ return L.show.map(id=>({id,ts:mom.filter(m=>m.ids.includes(id)).map(m=>m.x*sp)}))});
 const EVENTS=SONGS.map(c=>Object.fromEntries(SID.map(id=>[id,c.notes[id].map(b=>({b,t:b*spbOf(c)}))])));
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 // rhythmic complexity of a part: notes away from the strong beats and uneven gaps are harder to follow
@@ -425,27 +438,33 @@ async function runClip(){const L=LEVELS[level],k=L.k,c=SONGS[k];show('pad');$('p
 /* levels with lines: the score is simply the share of the dots you caught on the line you followed (best line wins).
    on time (50 ms) counts 1, close (100 ms) 0.75; taps that hit no sound at all cost a quarter dot each */
 /* levels with dots. first your steady lead or lag (habit, phone, headphones) is found and taken out.
-   then every dot earns credit by how close your tap was to it: 1 when dead on, falling smoothly to 0 at 100 ms
-   (1 - (error/100ms)^1.5, so 20 ms still earns 0.91, 50 ms 0.65, 80 ms 0.28). dots that sound together are caught by one tap.
-   a tap that hits neither a dot nor any sound of the music costs half a dot. the score is the share of all credit you could
-   have earned: 100 means every dot of every instrument, dead on. monotone drumming (every gap the same) is scored down */
+   then every dot earns credit by how close your tap was to it: 1 when dead on, falling smoothly to 0 at 90 ms
+   (1 - (error/90ms)^1.5, so 20 ms earns 0.9, 40 ms 0.7, 60 ms 0.46). dots that sound together are caught by one tap.
+   100 means every dot of every instrument, dead on. monotone drumming (every gap the same) is scored down */
 function laneScore(k,taps,off0){const LN=LANES[level];if(!LN||!LN.length)return null;const ons=ONS[k];
  const dots=[];LN.forEach((ln,i)=>ln.ts.forEach(t=>dots.push({t,i})));dots.sort((a,b)=>a.t-b.t);const N=Math.max(1,dots.length);
  const mom=[];dots.forEach(d=>{const m=mom[mom.length-1];if(m&&d.t-m.t<.03)m.d.push(d);else mom.push({t:d.t,d:[d]})});
- const mt=mom.map(m=>m.t),cred=e=>Math.max(0,1-Math.pow(Math.abs(e)/.1,1.5));
+ const mt=mom.map(m=>m.t),cred=e=>Math.max(0,1-Math.pow(Math.abs(e)/.09,1.5));
  const raw=taps.map(x=>x.t).sort((a,b)=>a-b);
  let off=off0,bs=-1;for(let o=-.25;o<=.35;o+=.005){let s=0;raw.forEach(t=>{s+=cred(nearest(mt,t-o))});s-=Math.abs(o)*.5;if(s>bs){bs=s;off=o}}
  const T=raw.map(t=>t-off).filter(t=>t>=mt[0]-.3&&t<=mt[mt.length-1]+.5);
  const used=new Set(),per=LN.map(()=>0);let cr=0,hit=0,clean=0;
- mom.forEach(m=>{let bj=-1,bd=.1;T.forEach((t,j)=>{const q=Math.abs(t-m.t);if(q<bd&&!used.has(j)){bd=q;bj=j}});if(bj<0)return;used.add(bj);const c=cred(bd);
+ mom.forEach(m=>{let bj=-1,bd=.09;T.forEach((t,j)=>{const q=Math.abs(t-m.t);if(q<bd&&!used.has(j)){bd=q;bj=j}});if(bj<0)return;used.add(bj);const c=cred(bd);
   m.d.forEach(d=>{hit++;per[d.i]++;cr+=c;if(bd<=.035)clean++})});
  let extra=0,stray=0;T.forEach((t,j)=>{if(used.has(j))return;Math.abs(nearest(ons,t))<=.05?extra++:stray++});
  const iv=[];for(let i=1;i<T.length;i++){const d=T[i]-T[i-1];if(d<1)iv.push(d)}const mu=iv.reduce((a,b)=>a+b,0)/Math.max(1,iv.length),cv=iv.length>8?Math.sqrt(iv.reduce((a,b)=>a+(b-mu)*(b-mu),0)/iv.length)/mu:1,M=Math.min(1,.3+.7*cv/.28);
- const v=Math.max(0,Math.min(1,(cr-.5*stray)/N))*M;
- return {v,M,cv,hit,clean,n:dots.length,per:LN.map((ln,i)=>({id:ln.id,h:per[i],n:ln.ts.length})),extra,stray,off,taps:T.length}}
+ // your own taps between the dots are free (people tap their own groove), up to 1.7 taps per dot or 5.5 a second;
+ // only button-mashing past that costs. a fifth of the credit is what anyone gets by tapping at all, so it does not count
+ const last=dots[dots.length-1].t-dots[0].t+1,spam=Math.max(0,T.length-Math.max(1.7*N,5.5*last));
+ const v=Math.max(0,Math.min(1,(cr/N-spam/N-.2)/.8))*M;
+ return {v,M,cv,spam,a:cr/N,sr:stray/N,hit,clean,n:dots.length,per:LN.map((ln,i)=>({id:ln.id,h:per[i],n:ln.ts.length})),extra,stray,off,taps:T.length}}
 function finish(){const off=estimateOffset(raws,saved.offset!=null?saved.offset:PRIOR);saved.offset=saved.offset==null?off:.5*saved.offset+.5*off;liveOff=saved.offset;
  results=scoreAll(raws,off);sum=summarize(results);
  {const ls=laneScore(raws[0].k,raws[0].taps,off);if(ls){if(!sum)sum={score:0,scores:[0],share:{},acc:0,prec:0,type:'none',top:'drums',ms:null,mae:100,tsongs:[raws[0].k],valid:0};sum.score=Math.round(100*ls.v);sum.lane=ls}}
+ if(sum&&sum.lane){if(!level||!saved.run)saved.run={};sum.lane.per.forEach(p=>{const r=saved.run[p.id]||(saved.run[p.id]={h:0,n:0});r.h+=p.h;r.n+=p.n});
+  if(level===LEVELS.length-1){const R=saved.run,ids=Object.keys(R).filter(i=>R[i].n>=8),rate=i=>R[i].h/R[i].n,rs=ids.map(rate),mean=rs.reduce((a,b)=>a+b,0)/Math.max(1,rs.length);
+   let best=ids[0];ids.forEach(i=>{if(rate(i)>rate(best))best=i});
+   sum.type=sum.score<35?'none':mean>=.85&&Math.max(...rs)-Math.min(...rs)<.1?'layers':best==='bass'?'bass':best||'none';sum.runRates=ids.map(i=>({id:i,r:rate(i)}));saved.type=sum.type}}
  passed=false;if(sum){saved.history=[{d:Date.now(),s:sum.score,t:sum.type,l:level},...(saved.history||[])].slice(0,20);
   const st=saved.stars||(saved.stars=[]),n=sum.score>=80?3:sum.score>=65?2:sum.score>=PASS?1:0;st[level]=Math.max(st[level]||0,n);
   if(n){passed=true;if((saved.lv||0)<level+1){saved.lv=Math.min(LEVELS.length-1,level+1);newLv=level+1<LEVELS.length}else newLv=false}else newLv=false;save()}
@@ -520,7 +539,7 @@ pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.pr
 document.addEventListener('keydown',e=>{if(mode!=='tap'||e.repeat||e.key==='Tab'||e.key==='Escape')return;e.preventDefault();const t=tapTime(e);taps.push(t);burst(innerWidth/2,innerHeight/2,liveColor(t));judge(t)});
 
 /* ===== result story ===== */
-let slides=[],si=0,unlocked=false,passed=false,newLv=false;const PASS=50;const starsH=n=>'<span style="color:#d9b46a">'+'★'.repeat(n)+'</span>'+`<em style="font-style:normal;opacity:.28">${'★'.repeat(3-n)}</em>`;
+let slides=[],si=0,unlocked=false,passed=false,newLv=false;const PASS=55;const starsH=n=>'<span style="color:#d9b46a">'+'★'.repeat(n)+'</span>'+`<em style="font-style:normal;opacity:.28">${'★'.repeat(3-n)}</em>`;
 function buildSlides(){slides=[];
  if(!sum){slides.push(()=>tr(`<div class="tag">Hmm</div><div class="typ">Not enough taps</div><p class="line">Tap along the whole time, to any part you like.</p><div class="acts"><button class="btn" data-act="again">Try again</button></div>`,`<div class="tag">Хм</div><div class="typ">Мало тапов</div><p class="line">Тапай всё время, под любую партию.</p><div class="acts"><button class="btn" data-act="again">Ещё раз</button></div>`));return}
  const T=TYPES[sum.type];
@@ -529,9 +548,10 @@ function buildSlides(){slides=[];
  const stars=sum.score>=80?3:sum.score>=65?2:sum.score>=PASS?1:0;
  if(nx&&L.show.length){ // levels before the finale: just the score and the way on; the listener type is told after the last level
   const cheer=sum.score>=90?tr('Perfect run!','Чисто!'):sum.score>=75?tr('Great!','Отлично!'):passed?tr('Passed','Пройдено'):tr('Almost','Почти');
-  slides.push(()=>`<div class="tag">${tr('Level','Уровень')} ${level+1} · ${esc(L.name)}</div><div class="huge" id="num">0</div><div class="typ" style="font-size:clamp(28px,8vw,44px)">${cheer}</div><div class="stats" style="font-size:22px"><span style="font-size:22px;letter-spacing:4px;color:var(--gold)">${starsH(stars)}</span></div>${sum.lane?`<p class="line" style="opacity:1">${1?tr(`Caught ${sum.lane.hit} of ${sum.lane.n} dots · ${sum.lane.clean} clean`,`Поймал ${sum.lane.hit} из ${sum.lane.n} · чисто ${sum.lane.clean}`):tr(`Caught ${sum.lane.hit} of ${sum.lane.n} dots`,`Поймал ${sum.lane.hit} из ${sum.lane.n} точек`)}${sum.lane.per.length>1?'<br>'+sum.lane.per.map(p=>`<span style="color:${LM[p.id].c}">${LM[p.id].name} ${p.h}</span>`).join(' · '):''}${sum.lane.M<.8?`<br><span style="color:#d9b46a">${tr('Too even. Follow the pattern of the dots','Слишком ровно. Повторяй рисунок точек')}</span>`:''}${sum.lane.extra?`<br><span style="color:#aab3bf">${tr(`own hits on the music +${sum.lane.extra}`,`свои удары в музыку +${sum.lane.extra}`)}</span>`:''}</p>`:''}<div class="stats"><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span><span>⚡ ±${sum.mae} ${tr('ms','мс')}</span></div>${lvLine?`<p class="line" style="font-weight:800;opacity:1">${lvLine}</p>`:''}<div class="acts">${passed?`<button class="btn" data-act="next">${tr('Next level','Дальше')} →</button><button class="btn sm ghost" data-act="again">${tr('Replay','Ещё раз')}</button>`:`<button class="btn" data-act="again">${tr('Try again','Ещё раз')}</button>`}</div>${level===LEVELS.length-2&&passed?`<p class="tiny">${tr('Next: no hints. Then you find out what kind of listener you are.','Дальше без подсказок. После него узнаешь, какой ты слушатель.')}</p>`:''}`);
+  slides.push(()=>`<div class="tag">${tr('Level','Уровень')} ${level+1} · ${esc(L.name)}</div><div class="huge" id="num">0</div><div class="typ" style="font-size:clamp(28px,8vw,44px)">${cheer}</div><div class="stats" style="font-size:22px"><span style="font-size:22px;letter-spacing:4px;color:var(--gold)">${starsH(stars)}</span></div>${sum.lane?`<p class="line" style="opacity:1">${1?tr(`Caught ${sum.lane.hit} of ${sum.lane.n} dots · ${sum.lane.clean} clean`,`Поймал ${sum.lane.hit} из ${sum.lane.n} · чисто ${sum.lane.clean}`):tr(`Caught ${sum.lane.hit} of ${sum.lane.n} dots`,`Поймал ${sum.lane.hit} из ${sum.lane.n} точек`)}${sum.lane.per.length>1?'<br>'+sum.lane.per.map(p=>`<span style="color:${LM[p.id].c}">${LM[p.id].name} ${p.h}</span>`).join(' · '):''}${sum.lane.M<.8?`<br><span style="color:#d9b46a">${tr('Too even. Follow the pattern of the dots','Слишком ровно. Повторяй рисунок точек')}</span>`:sum.lane.spam>5?`<br><span style="color:#d9b46a">${tr('Too many random taps','Слишком много лишних тапов')}</span>`:''}${sum.lane.extra?`<br><span style="color:#aab3bf">${tr(`own hits on the music +${sum.lane.extra}`,`свои удары в музыку +${sum.lane.extra}`)}</span>`:''}</p>`:''}<div class="stats"><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span><span>⚡ ±${sum.mae} ${tr('ms','мс')}</span></div>${lvLine?`<p class="line" style="font-weight:800;opacity:1">${lvLine}</p>`:''}<div class="acts">${passed?`<button class="btn" data-act="next">${tr('Next level','Дальше')} →</button><button class="btn sm ghost" data-act="again">${tr('Replay','Ещё раз')}</button>`:`<button class="btn" data-act="again">${tr('Try again','Ещё раз')}</button>`}</div>${level===LEVELS.length-2&&passed?`<p class="tiny">${tr('Last level next. Then you find out what kind of listener you are.','Это последний уровень. После него узнаешь, какой ты слушатель.')}</p>`:''}`);
   if(rival)slides.push(()=>`<div class="tag">${tr('You vs your friend','Ты против друга')}</div><div class="vsrow"><div><b>${sum.score}</b><span>${tr('You','Ты')}</span></div><div><b style="opacity:.55">${rival.s}</b><span>${tr('Friend','Друг')}</span></div></div><div class="typ" style="font-size:clamp(28px,8vw,48px);margin-top:20px">${sum.score>rival.s?tr('You win.','Ты победил.'):sum.score===rival.s?tr('Dead heat.','Ничья.'):tr('They got you.','Друг сильнее.')}</div><div class="acts"><button class="btn sm" data-act="share">${tr('Send it back','Ответить другу')}</button>${passed?`<button class="btn sm ghost" data-act="next">${tr('Next level','Дальше')}</button>`:''}</div>`);
   return}
+ if(sum.runRates)slides.push(()=>`<div class="tag">${tr('All levels done · your listener type','Все уровни пройдены · твой тип слушателя')}</div><p class="line" style="opacity:.7;margin-bottom:6px">${tr('You are','Ты')}</p><div class="typ" style="font-size:clamp(40px,12vw,64px)">${esc(T.name)}</div><p class="line">${esc(T.line)}</p><p class="line" style="opacity:1">${tr('What you caught over all levels','Что ты поймал за все уровни')}<br>${sum.runRates.map(p=>`<span style="color:${LM[p.id].c}">${LM[p.id].name} ${Math.round(p.r*100)}%</span>`).join(' · ')}</p><p class="tiny">${tr('Tap to see your score','Тапни, чтобы увидеть счёт')} →</p>`);
  slides.push(()=>`<div class="tag">${tr('Level','Уровень')} ${level+1} · ${esc(L.name)}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div>${brag()?`<p class="line" style="font-weight:800;opacity:1">${brag()}</p>`:''}<p class="line">${esc(T.line)}</p><div class="stats"><span>${starsH(stars)}</span><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span><span>⚡ ±${sum.mae} ${tr('ms','мс')}</span></div>${lvLine?`<p class="line" style="font-weight:800;opacity:1">${lvLine}</p>`:''}<div class="acts">${passed&&nx?`<button class="btn sm" data-act="next">${tr('Next level','Следующий уровень')}</button><button class="btn sm ghost" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button>`:`<button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button>`}</div>`);
  if(rival)slides.push(()=>`<div class="tag">${tr('You vs your friend','Ты против друга')}</div><div class="vsrow"><div><b>${sum.score}</b><span>${tr('You','Ты')}</span></div><div><b style="opacity:.55">${rival.s}</b><span>${tr('Friend','Друг')}</span></div></div><div class="typ" style="font-size:clamp(28px,8vw,48px);margin-top:20px">${sum.score>rival.s?tr('You win.','Ты победил.'):sum.score===rival.s?tr('Dead heat.','Ничья.'):tr('They got you.','Друг сильнее.')}</div>`);
  if(!unlocked)slides.push(()=>`<div class="tag">${tr('Bonus','Бонус')}</div><div class="typ">${tr('Full breakdown','Полный разбор')}</div><p class="line">${tr('Your accuracy in milliseconds and what you locked onto.','Точность в миллисекундах и что ты слушал.')}</p><div class="acts"><button class="btn" data-act="sharefree">${tr('Challenge a friend: unlock free','Вызови друга: откроется бесплатно')}</button><button class="btn ghost" data-act="unlock">${tr('▶ Or watch a short ad','▶ Или за короткую рекламу')}</button></div><p class="tiny">${tr('Free result is already yours. Tap the right side to skip.','Результат уже твой бесплатно. Тапни справа, чтобы пропустить.')}</p>`);
@@ -608,7 +628,7 @@ if(RU){document.documentElement.lang='ru';const set=(q,h)=>{const e=document.que
  set('#reveal','Открыть результат');set('#storyClose','Готово');set('#adClose','Продолжить');set('#ad small','Здесь будет реклама.')}
 $('home').querySelector('.sub').textContent=tr(`${LEVELS.length} levels. Clear them all and find out.`,`${LEVELS.length} ${LEVELS.length%10>=2&&LEVELS.length%10<=4&&(LEVELS.length%100<10||LEVELS.length%100>20)?'уровня':'уровней'}. Пройди все и узнаешь.`);
 homeInit();
-window.__layertap={laneScore:(k,t,o)=>laneScore(k,t,o),get cur(){return cur},get level(){return level},set level(v){level=v},LEVELS,LANES,heardNow:()=>heardNow(),SONGS,EVENTS,DIFF,scoreClip,scoreAll,summarize,estimateOffset,demo(rs){results=rs;sum=summarize(rs);theme(TYPES[sum.type].m);openStory()},goSlide(i){si=i;renderSlide()}};
+window.__layertap={ONS,nearest:(a,t)=>nearest(a,t),laneScore:(k,t,o)=>laneScore(k,t,o),get cur(){return cur},get level(){return level},set level(v){level=v},LEVELS,LANES,heardNow:()=>heardNow(),SONGS,EVENTS,DIFF,scoreClip,scoreAll,summarize,estimateOffset,demo(rs){results=rs;sum=summarize(rs);theme(TYPES[sum.type].m);openStory()},goSlide(i){si=i;renderSlide()}};
 }
 </script>
 </body>
