@@ -411,21 +411,25 @@ async function runClip(){const L=LEVELS[level],k=L.k,c=SONGS[k];show('pad');$('p
  raf=requestAnimationFrame(loop)}
 /* levels with lines: the score is simply the share of the dots you caught on the line you followed (best line wins).
    on time (50 ms) counts 1, close (100 ms) 0.75; taps that hit no sound at all cost a quarter dot each */
-/* levels with dots: the gold dots are the main beats. score = 80 for catching them (on time 1, close 0.75)
+/* levels with dots: the gold dots are the main beats. score = 80 for catching them (within 60 ms counts 1, within 110 ms 0.8)
    + up to 20 for your own extra taps that land on real sounds in the music (hats, bass, tune): that is your feel.
-   taps that hit no sound at all cost half a dot each */
-function laneScore(k,taps,off){const LN=LANES[level];if(!LN||!LN.length)return null;const ts=LN[0].ts,N=Math.max(1,ts.length);
- const t0=ts[0]-.2,t1=ts[ts.length-1]+.4,T=taps.map(x=>x.t-off).filter(t=>t>=t0&&t<=t1).sort((a,b)=>a-b),ons=ONS[k];
+   taps more than 60 ms from any sound cost half a dot each. human taps on a phone spread about ±50 ms, so the windows are wide;
+   your own lead or lag (headphones, habit) is found first and taken out */
+function laneScore(k,taps,off0){const LN=LANES[level];if(!LN||!LN.length)return null;const ts=LN[0].ts,N=Math.max(1,ts.length),ons=ONS[k];
+ const raw=taps.map(x=>x.t).sort((a,b)=>a-b);
+ let off=off0,bs=-1;for(let o=-.3;o<=.45;o+=.01){let n=0;ts.forEach(m=>{if(Math.abs(nearest(raw,m+o))<=.06)n++});const sc=n-.5*Math.abs(o-off0);if(sc>bs){bs=sc;off=o}}
+ const t0=ts[0]-.25,t1=ts[ts.length-1]+.4,T=raw.map(t=>t-off).filter(t=>t>=t0&&t<=t1);
  const used=new Set();let cr=0,hit=0;
- ts.forEach(n=>{let bj=-1,bd=.1;T.forEach((t,j)=>{const d=Math.abs(t-n);if(d<=bd&&!used.has(j)){bd=d;bj=j}});if(bj>=0){used.add(bj);hit++;cr+=bd<=.05?1:.75}});
- let extra=0,stray=0;T.forEach((t,j)=>{if(used.has(j))return;Math.abs(nearest(ons,t))<=.05?extra++:stray++});
- const feel=Math.min(1,extra/(.6*N)),v=Math.max(0,Math.min(1,.8*cr/N+.2*feel-.5*stray/N));
- return {v,id:LN[0].id,hit,n:ts.length,extra,stray}}
+ ts.forEach(n=>{let bj=-1,bd=.11;T.forEach((t,j)=>{const d=Math.abs(t-n);if(d<=bd&&!used.has(j)){bd=d;bj=j}});if(bj>=0){used.add(bj);hit++;cr+=bd<=.06?1:.8}});
+ const kinds={drums:0,bass:0,voice:0};let extra=0,stray=0;
+ T.forEach((t,j)=>{if(used.has(j))return;if(Math.abs(nearest(ons,t))<=.06){extra++;const c=SONGS[k],spb=spbOf(c);let bk='drums',bd=.06;['bass','voice'].forEach(id=>{(c.notes[id]||[]).forEach(b=>{const d=Math.abs(b*spb-t);if(d<bd){bd=d;bk=id}})});kinds[bk]++}else stray++});
+ const feel=Math.min(1,extra/(.5*N)),v=Math.max(0,Math.min(1,.8*cr/N+.2*feel-.5*stray/N));
+ return {v,id:LN[0].id,hit,n:ts.length,extra,stray,kinds,off}}
 function finish(){const off=estimateOffset(raws,saved.offset!=null?saved.offset:PRIOR);saved.offset=saved.offset==null?off:.5*saved.offset+.5*off;liveOff=saved.offset;
  results=scoreAll(raws,off);sum=summarize(results);
  {const ls=laneScore(raws[0].k,raws[0].taps,off);if(ls){if(!sum)sum={score:0,scores:[0],share:{},acc:0,prec:0,type:'none',top:'drums',ms:null,mae:100,tsongs:[raws[0].k],valid:0};sum.score=Math.round(100*ls.v);sum.lane=ls}}
  passed=false;if(sum){saved.history=[{d:Date.now(),s:sum.score,t:sum.type,l:level},...(saved.history||[])].slice(0,20);
-  const st=saved.stars||(saved.stars=[]),n=sum.score>=90?3:sum.score>=75?2:sum.score>=PASS?1:0;st[level]=Math.max(st[level]||0,n);
+  const st=saved.stars||(saved.stars=[]),n=sum.score>=88?3:sum.score>=70?2:sum.score>=PASS?1:0;st[level]=Math.max(st[level]||0,n);
   if(n){passed=true;if((saved.lv||0)<level+1){saved.lv=Math.min(LEVELS.length-1,level+1);newLv=level+1<LEVELS.length}else newLv=false}else newLv=false;save()}
  theme(sum?TYPES[sum.type].m:HOME_M);
  if(!sum){openStory();return}
@@ -474,13 +478,13 @@ function liveColor(t){if(!cur)return '#fff';const rel=t-cur.m0-liveOff;let best=
  SID.forEach(id=>EVENTS[cur.k][id].forEach(e=>{const d=Math.abs(e.t-rel);if(d<bd){bd=d;best=id}}));return best?S[best].c:'rgba(255,255,255,.6)'}
 const JUDGE={x:[tr('FEEL +','В ТЕМУ +'),'#aab3bf'],p:[tr('PERFECT','ИДЕАЛЬНО'),'#fff'],g:[tr('GOOD','ХОРОШО'),'rgba(255,255,255,.85)'],m:[tr('MISS','МИМО'),'rgba(255,255,255,.45)']};
 function judge(t){if(!cur)return;
- {const LN=LANES[level];if(LN&&LN.length){const r2=t-cur.m0-liveOff-liveAdj;let bi=-1,bj=-1,bd=.1;
+ {const LN=LANES[level];if(LN&&LN.length){const r2=t-cur.m0-liveOff-liveAdj;let bi=-1,bj=-1,bd=.11;
   LN.forEach((ln,i)=>ln.ts.forEach((x,j)=>{const q=Math.abs(x-r2);if(q<bd&&!laneHit.has(i+':'+j)){bd=q;bi=i;bj=j}}));
-  const k=bi>=0?(bd<=.05?'p':'g'):Math.abs(nearest(ONS[cur.k],r2))<=.06?'x':'m';
-  if(bi>=0){laneHit.add(bi+':'+bj);laneFx.push({i:bi,b:performance.now(),p:k==='p'});liveErr.push(r2-LN[bi].ts[bj]);if(liveErr.length>10)liveErr.shift();if(liveErr.length>=6){const z=[...liveErr].sort((a,b)=>a-b);liveAdj=Math.max(-.08,Math.min(.08,liveAdj+.08*z[z.length>>1]))}}
+  const k=bi>=0?(bd<=.06?'p':'g'):Math.abs(nearest(ONS[cur.k],r2))<=.06?'x':'m';let xk='drums';if(k==='x'){const c=SONGS[cur.k],spb=spbOf(c);let bd2=.06;['bass','voice'].forEach(id=>(c.notes[id]||[]).forEach(b=>{const d=Math.abs(b*spb-r2);if(d<bd2){bd2=d;xk=id}}))}
+  if(bi>=0){laneHit.add(bi+':'+bj);laneFx.push({i:bi,b:performance.now(),p:k==='p'});liveErr.push(r2-LN[bi].ts[bj]);if(liveErr.length>10)liveErr.shift();if(liveErr.length>=6){const z=[...liveErr].sort((a,b)=>a-b);liveAdj=Math.max(-.25,Math.min(.25,liveAdj+.3*z[z.length>>1]))}}
   if(k==='x')laneFx.push({i:0,b:performance.now(),x:1});
   if(k==='m')combo=0;else{combo++;hits++;if(k==='p')perfects++;if(combo>maxCombo)maxCombo=combo}
-  const j=$('judge');j.textContent=JUDGE[k][0];j.style.color=k==='m'?'rgba(244,241,234,.4)':k==='p'?'#d9b46a':k==='x'?'#aab3bf':'#f4f1ea';j.classList.remove('go');void j.offsetWidth;j.classList.add('go');
+  const j=$('judge');j.textContent=k==='x'?(xk==='bass'?tr('BASS +','БАС +'):xk==='voice'?tr('TUNE +','МЕЛОДИЯ +'):tr('GROOVE +','ГРУВ +')):JUDGE[k][0];j.style.color=k==='m'?'rgba(244,241,234,.4)':k==='p'?'#d9b46a':k==='x'?'#aab3bf':'#f4f1ea';j.classList.remove('go');void j.offsetWidth;j.classList.add('go');
   const cb=$('combo');if(combo>=3){cb.innerHTML=`<b>${combo}</b><span>${tr('COMBO','КОМБО')}</span>`}else cb.innerHTML='';return}}const c=SONGS[cur.k],spb=spbOf(c),rel=t-cur.m0-liveOff-liveAdj;if(rel<4*spb-.12)return;
  let best=null,bd=.07,bsd=0,same=null;SID.forEach(id=>{const ev=JEV[cur.k][id];if(!ev.length)return;const dd=-nearest(ev,rel);if(Math.abs(dd)<=.07){if(id===lastPart)same=dd;if(Math.abs(dd)<bd){bd=Math.abs(dd);bsd=dd;best=id}}});
  const d=same!=null?same:best?bsd:1,ad=Math.abs(d),k=ad<=.035?'p':ad<=.07?'g':'m';
@@ -497,16 +501,16 @@ pad.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.pr
 document.addEventListener('keydown',e=>{if(mode!=='tap'||e.repeat||e.key==='Tab'||e.key==='Escape')return;e.preventDefault();const t=tapTime(e);taps.push(t);burst(innerWidth/2,innerHeight/2,liveColor(t));judge(t)});
 
 /* ===== result story ===== */
-let slides=[],si=0,unlocked=false,passed=false,newLv=false;const PASS=60;const starsH=n=>'<span style="color:#d9b46a">'+'★'.repeat(n)+'</span>'+`<em style="font-style:normal;opacity:.28">${'★'.repeat(3-n)}</em>`;
+let slides=[],si=0,unlocked=false,passed=false,newLv=false;const PASS=50;const starsH=n=>'<span style="color:#d9b46a">'+'★'.repeat(n)+'</span>'+`<em style="font-style:normal;opacity:.28">${'★'.repeat(3-n)}</em>`;
 function buildSlides(){slides=[];
  if(!sum){slides.push(()=>tr(`<div class="tag">Hmm</div><div class="typ">Not enough taps</div><p class="line">Tap along the whole time, to any part you like.</p><div class="acts"><button class="btn" data-act="again">Try again</button></div>`,`<div class="tag">Хм</div><div class="typ">Мало тапов</div><p class="line">Тапай всё время, под любую партию.</p><div class="acts"><button class="btn" data-act="again">Ещё раз</button></div>`));return}
  const T=TYPES[sum.type];
  const L=LEVELS[level],nx=level+1<LEVELS.length?LEVELS[level+1]:null;
  const lvLine=passed?(newLv&&nx?tr(`🔓 Level ${level+2} unlocked: ${esc(nx.name)}`,`🔓 Открыт уровень ${level+2}: ${esc(nx.name)}`):nx?'':tr('🏆 All levels cleared','🏆 Все уровни пройдены')):tr(`Score ${PASS} to open the next level`,`Набери ${PASS}, чтобы открыть следующий уровень`);
- const stars=sum.score>=90?3:sum.score>=75?2:sum.score>=PASS?1:0;
+ const stars=sum.score>=88?3:sum.score>=70?2:sum.score>=PASS?1:0;
  if(nx&&L.show.length){ // levels before the finale: just the score and the way on; the listener type is told after the last level
   const cheer=sum.score>=90?tr('Perfect run!','Чисто!'):sum.score>=75?tr('Great!','Отлично!'):passed?tr('Passed','Пройдено'):tr('Almost','Почти');
-  slides.push(()=>`<div class="tag">${tr('Level','Уровень')} ${level+1} · ${esc(L.name)}</div><div class="huge" id="num">0</div><div class="typ" style="font-size:clamp(28px,8vw,44px)">${cheer}</div><div class="stats" style="font-size:22px"><span style="font-size:22px;letter-spacing:4px;color:var(--gold)">${starsH(stars)}</span></div>${sum.lane?`<p class="line" style="opacity:1">${tr(`Main beats ${sum.lane.hit} of ${sum.lane.n}`,`Главные биты: ${sum.lane.hit} из ${sum.lane.n}`)}${sum.lane.extra?` · <span style="color:#aab3bf">${tr(`your own hits +${sum.lane.extra}`,`свои удары в тему +${sum.lane.extra}`)}</span>`:''}</p>`:''}<div class="stats"><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span><span>⚡ ±${sum.mae} ${tr('ms','мс')}</span></div>${lvLine?`<p class="line" style="font-weight:800;opacity:1">${lvLine}</p>`:''}<div class="acts">${passed?`<button class="btn" data-act="next">${tr('Next level','Дальше')} →</button><button class="btn sm ghost" data-act="again">${tr('Replay','Ещё раз')}</button>`:`<button class="btn" data-act="again">${tr('Try again','Ещё раз')}</button>`}</div>${level===LEVELS.length-2&&passed?`<p class="tiny">${tr('Next: no hints. Then you find out what kind of listener you are.','Дальше без подсказок. После него узнаешь, какой ты слушатель.')}</p>`:''}`);
+  slides.push(()=>`<div class="tag">${tr('Level','Уровень')} ${level+1} · ${esc(L.name)}</div><div class="huge" id="num">0</div><div class="typ" style="font-size:clamp(28px,8vw,44px)">${cheer}</div><div class="stats" style="font-size:22px"><span style="font-size:22px;letter-spacing:4px;color:var(--gold)">${starsH(stars)}</span></div>${sum.lane?`<p class="line" style="opacity:1">${tr(`Main beats ${sum.lane.hit} of ${sum.lane.n}`,`Главные биты: ${sum.lane.hit} из ${sum.lane.n}`)}${sum.lane.extra?`<br><span style="color:#aab3bf">${tr('Your own hits','Свои удары')}: ${[['drums',tr('groove','грув')],['bass',tr('bass','бас')],['voice',tr('tune','мелодия')]].filter(([id])=>sum.lane.kinds[id]).map(([id,n])=>`${n} +${sum.lane.kinds[id]}`).join(' · ')}</span>`:''}</p>`:''}<div class="stats"><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span><span>⚡ ±${sum.mae} ${tr('ms','мс')}</span></div>${lvLine?`<p class="line" style="font-weight:800;opacity:1">${lvLine}</p>`:''}<div class="acts">${passed?`<button class="btn" data-act="next">${tr('Next level','Дальше')} →</button><button class="btn sm ghost" data-act="again">${tr('Replay','Ещё раз')}</button>`:`<button class="btn" data-act="again">${tr('Try again','Ещё раз')}</button>`}</div>${level===LEVELS.length-2&&passed?`<p class="tiny">${tr('Next: no hints. Then you find out what kind of listener you are.','Дальше без подсказок. После него узнаешь, какой ты слушатель.')}</p>`:''}`);
   if(rival)slides.push(()=>`<div class="tag">${tr('You vs your friend','Ты против друга')}</div><div class="vsrow"><div><b>${sum.score}</b><span>${tr('You','Ты')}</span></div><div><b style="opacity:.55">${rival.s}</b><span>${tr('Friend','Друг')}</span></div></div><div class="typ" style="font-size:clamp(28px,8vw,48px);margin-top:20px">${sum.score>rival.s?tr('You win.','Ты победил.'):sum.score===rival.s?tr('Dead heat.','Ничья.'):tr('They got you.','Друг сильнее.')}</div><div class="acts"><button class="btn sm" data-act="share">${tr('Send it back','Ответить другу')}</button>${passed?`<button class="btn sm ghost" data-act="next">${tr('Next level','Дальше')}</button>`:''}</div>`);
   return}
  slides.push(()=>`<div class="tag">${tr('Level','Уровень')} ${level+1} · ${esc(L.name)}</div><div class="huge" id="num">0</div><span class="grade">${gradeOf(sum.score)}</span><div class="typ">${esc(T.name)}</div>${brag()?`<p class="line" style="font-weight:800;opacity:1">${brag()}</p>`:''}<p class="line">${esc(T.line)}</p><div class="stats"><span>${starsH(stars)}</span><span>🔥 ${tr('Combo','Комбо')} ${maxCombo}</span><span>⚡ ±${sum.mae} ${tr('ms','мс')}</span></div>${lvLine?`<p class="line" style="font-weight:800;opacity:1">${lvLine}</p>`:''}<div class="acts">${passed&&nx?`<button class="btn sm" data-act="next">${tr('Next level','Следующий уровень')}</button><button class="btn sm ghost" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button>`:`<button class="btn sm" data-act="share">${tr('Challenge a friend','Вызвать друга')}</button><button class="btn sm ghost" data-act="again">${tr('Play again','Играть ещё')}</button>`}</div>`);
